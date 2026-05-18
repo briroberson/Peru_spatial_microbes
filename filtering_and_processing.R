@@ -1,4 +1,4 @@
-#This script loads in qiime files to create a filtered and rarefied phyloseq, loads in metadata, and calculates initial alpha and beta diversity metrics  
+#This script loads in qiime files and metadata to create a filtered and rarefied phyloseq
 
 
 # Load Packages ----
@@ -37,13 +37,6 @@ metadata_16S <- readr::read_tsv("peru-16s-sample-metadata2.tsv")
 
 #18S:
 metadata_18S <-readr::read_tsv("18sformatted_metadata.tsv")
-
-#this is the elevation file
-waypoints<- read.csv("waypoints.csv")
-#chronosequence exposure classes 
-chrono<- read.csv('soil_chronosequence_points.csv') 
-#Vicuna RAI and vertebrate diversity 
-critter<- read.csv("critter_diversity_richness_043026.csv")
 
 # Load Phyloseqs ----
 
