@@ -97,11 +97,11 @@ sum(tree$tip.label==row.names(taxa)) #make sure tips are in same order as taxa
 both_names<- data.frame(original=rownames(taxa)) #use both_names to look up the original qiime2 asv name
 rownames(taxa)<- paste('ASV', seq(1,28372,1), sep='_') #rename asvs in taxa table and add to df
 both_names$number<- rownames(taxa)
-asvfull<- otu_table(filt_rare_rep2) #take out asv table and rename that too
+asvfull<- otu_table(filt_rare_rep2_16s) #take out asv table and rename that too
 rownames(asvfull)<- paste('ASV', seq(1,28372,1), sep='_')
 tax<- tax_table(as.matrix(taxa)) #convert them into matrix to put back into phyloseq
 otu<- otu_table(as.matrix(asvfull), taxa_are_rows = T)
-sample<- sample_data(filt_rare_rep2)
+sample<- sample_data(filt_rare_rep2_16s)
 tree$tip.label<- paste('ASV', seq(1,28372,1), sep='_') #rename the tree tips too
 
 #put all this back into phyloseq so ASVs now have a normal number name
@@ -152,24 +152,24 @@ metadata_factored_18s$trt_class<- factor(paste(metadata_factored_18s$treatment, 
                                      levels=c('control_LIA','latrine_LIA','control_LIA-1931','latrine_LIA-1931','control_1931-1962','latrine_1931-1962','control_1984-2024','latrine_1984-2024'))
 
 #filter out second methodological replicate 
-filt_rare_rep2 <- subset_samples(filt_rare_phy_18s, replicate==1 |row.names(filt_rare_phy_18s@sam_data) %in% c('10', '14') )
+filt_rare_rep2_18s <- subset_samples(filt_rare_phy_18s, replicate==1 |row.names(filt_rare_phy_18s@sam_data) %in% c('10', '14') )
 #change to include samples dropped during rarefy
-sample_names(filt_rare_rep2) #check
+sample_names(filt_rare_rep2_18s) #check
 
 #Make a dataframe that has the original and new asv names for convenience
-taxa<- as.data.frame(tax_table(filt_rare_rep2)) #pull out taxa table
-tree<- phy_tree(filt_rare_rep2) #pull out the tree
+taxa<- as.data.frame(tax_table(filt_rare_rep2_18s)) #pull out taxa table
+tree<- phy_tree(filt_rare_rep2_18s) #pull out the tree
 sum(tree$tip.label==row.names(taxa)) #make sure tips are in same order as taxa
 
 #put original names into df
 both_names<- data.frame(original=rownames(taxa)) #use both_names to look up the original qiime2 asv name
 rownames(taxa)<- paste('ASV', seq(1,21724,1), sep='_') #rename asvs in taxa table and add to df
 both_names$number<- rownames(taxa)
-asvfull<- otu_table(filt_rare_rep2) #take out asv table and rename that too
+asvfull<- otu_table(filt_rare_rep2_18s) #take out asv table and rename that too
 rownames(asvfull)<- paste('ASV', seq(1,21724,1), sep='_')
 tax<- tax_table(as.matrix(taxa)) #convert them into matrix to put back into phyloseq
 otu<- otu_table(as.matrix(asvfull), taxa_are_rows = T)
-sample<- sample_data(filt_rare_rep2)
+sample<- sample_data(filt_rare_rep2_18s)
 tree$tip.label<- paste('ASV', seq(1,21724,1), sep='_') #rename the tree tips too
 
 #put all this back into phyloseq so ASVs now have a normal number name
