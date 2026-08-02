@@ -114,7 +114,6 @@ rep2_named_phy_16s<- phyloseq(otu, tax, sample, tree)
 metadata_wet2_16s<- metadata_factored_16s %>% 
   filter(`month.collected`=='wet' & replicate==2)
 filt_rare_wet2_16s<- subset_samples(rep2_named_phy_16s, `month.collected` %in% ('wet'))
-
 #reorder the metadata to match the order of the phyloseq
 samp<- sample_data(filt_rare_wet2_16s) #pull out data from phyloseq
 metadata_wet2_16s<-metadata_wet2_16s[ order(match(metadata_wet2_16s$`SampleID`, row.names(samp))), ]
@@ -125,10 +124,18 @@ metadata_RGM2_16s<- metadata_factored_16s %>%
 filt_rare_RGM2_16s<- rep2_named_phy_16s%>% 
   subset_samples(soilAge %in% ('rgm')) %>% 
   subset_samples(replicate %in% (2)) 
-
 #order samples
 sampR<- sample_data(filt_rare_RGM2_16s) #pull out data from phyloseq
 metadata_RGM2_16s<-metadata_RGM2_16s[order(match(metadata_RGM2_16s$`SampleID`, row.names(sampR))), ]
+
+#RGM dry
+filt_rare_RGMD_16s<- subset_samples(filt_rare_RGM2_16s, `month.collected` %in% ('dry'))
+metaDryRGM2_16s <- metadata_RGM2_16s %>% 
+  filter(`month.collected`=='dry') 
+#order samples
+sampRd<- sample_data(filt_rare_RGMD_16s) #pull out data from phyloseq
+metaDryRGM2_16s<-metaDryRGM2_16s[order(match(metaDryRGM2_16s$`SampleID`, row.names(sampRd))), ]
+
 
 
 
@@ -182,32 +189,32 @@ rep2_named_phy_18s<- phyloseq(otu, tax, sample, tree)
 metadata_wet2_18s <- metadata_factored_18s %>% 
   filter((`month.collected` == 'wet' & replicate == 1))
 filt_rare_wet2_18s<- subset_samples(rep2_named_phy_18s, `month.collected` %in% ('wet'))
-
 #reorder the metadata to match the order of the phyloseq
 samp<- sample_data(filt_rare_wet2_18s) #pull out data from phyloseq
 metadata_wet2_18s<-metadata_wet2_18s[ order(match(metadata_wet2_18s$`SampleID`, row.names(samp))), ]
-
 #check both match 
 sample_names(filt_rare_wet2_18s)
 metadata_wet2_18s$SampleID
 
-## NECESSARY Subset for RGM data----
-# 5d. Subset RGM data
-#metadata factored
+#RGM
 metadata_RGM2_18s<- metadata_factored_18s %>% 
   filter(soilAge=='rgm' & (replicate==1 | `SampleID` %in% c('10','14'))) 
-
 filt_rare_RGM2_18s<- rep2_named_phy_18s%>% 
   subset_samples(soilAge %in% ('rgm'))
-
 #order samples
 sampR<- sample_data(filt_rare_RGM2_18s) #pull out data from phyloseq
 metadata_RGM2_18s<-metadata_RGM2_18s[order(match(metadata_RGM2_18s$`SampleID`, row.names(sampR))), ]
-
 #check both match 
 sample_names(filt_rare_RGM2_18s)
 metadata_RGM2_18s$SampleID
 
+#RGM dry
+filt_rare_RGMD_18s<- subset_samples(filt_rare_RGM2_18s, `month.collected` %in% ('dry'))
+metaDryRGM2_18s <- metadata_RGM2_18s %>% 
+  filter(`month.collected`=='dry') 
+#order samples
+sampRd<- sample_data(filt_rare_RGMD_18s) #pull out data from phyloseq
+metaDryRGM2_18s<-metaDryRGM2_18s[order(match(metaDryRGM2_18s$`SampleID`, row.names(sampRd))), ]
 
 
 
