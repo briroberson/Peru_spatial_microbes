@@ -7,7 +7,7 @@ library(sf)
 library(tidyverse)
 library(dplyr)
 library(sp)
-library(geoR)
+
 
 #theme for plots
 theme<-theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"),
@@ -118,6 +118,8 @@ uw_mat_RGMD_18s_cont <- as.matrix(wuf_RGMD_18s_cont)
 ### Calculating geographic distances ###
 
 #Make new df with unique sample ID and coordinates 
+
+#Wet 
 coordsW_16s_lats <- loc_metaW_16s %>%
   filter(treatment == 'latrine') %>%
   dplyr::select(SampleID, X, Y)
@@ -132,47 +134,165 @@ rownames(coordsW_16s_cont) <- coordsW_16s_cont$SampleID #move ID to rownames to 
 coordsW_16s_cont <- coordsW_16s_cont %>%
   dplyr::select(X, Y)
 
+coordsW_18s_lats <- loc_metaW_18s %>%
+  filter(treatment == 'latrine') %>%
+  dplyr::select(SampleID, X, Y)
+rownames(coordsW_18s_lats) <- coordsW_18s_lats$SampleID #move ID to rownames to match UW matrix 
+coordsW_18s_lats <- coordsW_18s_lats %>%
+  dplyr::select(X, Y)
+
+coordsW_18s_cont <- loc_metaW_18s %>%
+  filter(treatment == 'control') %>%
+  dplyr::select(SampleID, X, Y)
+rownames(coordsW_18s_cont) <- coordsW_18s_cont$SampleID #move ID to rownames to match UW matrix 
+coordsW_18s_cont <- coordsW_18s_cont %>%
+  dplyr::select(X, Y)
+
+#RGM Dry 
+coordsRGMD_16s_lats <- loc_metaRGMD_16s %>%
+  filter(treatment == 'latrine') %>%
+  dplyr::select(SampleID, X, Y)
+rownames(coordsRGMD_16s_lats) <- coordsRGMD_16s_lats$SampleID #move ID to rownames to match UW matrix 
+coordsRGMD_16s_lats <- coordsRGMD_16s_lats %>%
+  dplyr::select(X, Y)
+
+coordsRGMD_16s_cont <- loc_metaRGMD_16s %>%
+  filter(treatment == 'control') %>%
+  dplyr::select(SampleID, X, Y)
+rownames(coordsRGMD_16s_cont) <- coordsRGMD_16s_cont$SampleID #move ID to rownames to match UW matrix 
+coordsRGMD_16s_cont <- coordsRGMD_16s_cont %>%
+  dplyr::select(X, Y)
+
+coordsRGMD_18s_lats <- loc_metaRGMD_18s %>%
+  filter(treatment == 'latrine') %>%
+  dplyr::select(SampleID, X, Y)
+rownames(coordsRGMD_18s_lats) <- coordsRGMD_18s_lats$SampleID #move ID to rownames to match UW matrix 
+coordsRGMD_18s_lats <- coordsRGMD_18s_lats %>%
+  dplyr::select(X, Y)
+
+coordsRGMD_18s_cont <- loc_metaRGMD_18s %>%
+  filter(treatment == 'control') %>%
+  dplyr::select(SampleID, X, Y)
+rownames(coordsRGMD_18s_cont) <- coordsRGMD_18s_cont$SampleID #move ID to rownames to match UW matrix 
+coordsRGMD_18s_cont <- coordsRGMD_18s_cont %>%
+  dplyr::select(X, Y)
 
 
 
 #Create a matrix with pairwise geographic distances 
-geosW_16s_lats <- spDists(
-  as.matrix(coordsW_16s_lats),
-  longlat = FALSE) #keep meters as units
-rownames(geosW_16s_lats) <- rownames(coordsW_16s_lats) #retain the sample IDs as rownames
-colnames(geosW_16s_lats) <- rownames(coordsW_16s_lats)
 
-geosW_16s_cont <- spDists(
-  as.matrix(coordsW_16s_cont),
-  longlat = FALSE) #keep meters as units
-rownames(geosW_16s_cont) <- rownames(coordsW_16s_cont) #retain the sample IDs as rownames
+#Wet
+geosW_16s_lats <- spDists(as.matrix(coordsW_16s_lats), longlat = FALSE) #keep meters as units
+rownames(geosW_16s_lats) <- rownames(coordsW_16s_lats) #retain the sample IDs as rownames
+colnames(geosW_16s_lats) <- rownames(coordsW_16s_lats) 
+
+geosW_16s_cont <- spDists(as.matrix(coordsW_16s_cont), longlat = FALSE) 
+rownames(geosW_16s_cont) <- rownames(coordsW_16s_cont) 
 colnames(geosW_16s_cont) <- rownames(coordsW_16s_cont)
+
+geosW_18s_lats <- spDists(as.matrix(coordsW_18s_lats), longlat = FALSE) 
+rownames(geosW_18s_lats) <- rownames(coordsW_18s_lats) 
+colnames(geosW_18s_lats) <- rownames(coordsW_18s_lats)
+
+geosW_18s_cont <- spDists(as.matrix(coordsW_18s_cont), longlat = FALSE) 
+rownames(geosW_18s_cont) <- rownames(coordsW_18s_cont) 
+colnames(geosW_18s_cont) <- rownames(coordsW_18s_cont)
+
+#RGM Dry 
+geosRGMD_16s_lats <- spDists(as.matrix(coordsRGMD_16s_lats), longlat = FALSE) 
+rownames(geosRGMD_16s_lats) <- rownames(coordsRGMD_16s_lats) 
+colnames(geosRGMD_16s_lats) <- rownames(coordsRGMD_16s_lats)
+
+geosRGMD_16s_cont <- spDists(as.matrix(coordsRGMD_16s_cont), longlat = FALSE) 
+rownames(geosRGMD_16s_cont) <- rownames(coordsRGMD_16s_cont) 
+colnames(geosRGMD_16s_cont) <- rownames(coordsRGMD_16s_cont)
+
+geosRGMD_18s_lats <- spDists(as.matrix(coordsRGMD_18s_lats), longlat = FALSE) 
+rownames(geosRGMD_18s_lats) <- rownames(coordsRGMD_18s_lats) 
+colnames(geosRGMD_18s_lats) <- rownames(coordsRGMD_18s_lats)
+
+geosRGMD_18s_cont <- spDists(as.matrix(coordsRGMD_18s_cont), longlat = FALSE) 
+rownames(geosRGMD_18s_cont) <- rownames(coordsRGMD_18s_cont) 
+colnames(geosRGMD_18s_cont) <- rownames(coordsRGMD_18s_cont)
 
 
 
 #Format data for geoR package with the geographic distance and corresponding unifrac distance for each pair (sample 1 & sample 2)
-idx <- lower.tri(geosW_16s_lats) #because this is a symmetrical matrix (i.e. includes A-B pair distances & B-A), keep lower triangle only 
-vario_dataW_16s_lats <- data.frame(
+
+#Wet 
+idx <- lower.tri(geosW_16s_lats) #because this is a symmetrical matrix (i.e. includes A-B pair distances & B-A), keep lower triangle only with this index
+vario_dataW_16s_lats <- data.frame( #create df with index 
   sample1 = rownames(geosW_16s_lats)[row(geosW_16s_lats)[idx]],
   sample2 = colnames(geosW_16s_lats)[col(geosW_16s_lats)[idx]],
   geographic_distance = geosW_16s_lats[idx],
   unifrac = uw_mat_wet_16s_lats[idx])
 
-idx <- lower.tri(geosW_16s_cont) #because this is a symmetrical matrix (i.e. includes A-B pair distances & B-A), keep lower triangle only 
+idx <- lower.tri(geosW_16s_cont) 
 vario_dataW_16s_cont <- data.frame(
   sample1 = rownames(geosW_16s_cont)[row(geosW_16s_cont)[idx]],
   sample2 = colnames(geosW_16s_cont)[col(geosW_16s_cont)[idx]],
   geographic_distance = geosW_16s_cont[idx],
   unifrac = uw_mat_wet_16s_cont[idx])
 
+idx <- lower.tri(geosW_18s_lats) 
+vario_dataW_18s_lats <- data.frame(
+  sample1 = rownames(geosW_18s_lats)[row(geosW_18s_lats)[idx]],
+  sample2 = colnames(geosW_18s_lats)[col(geosW_18s_lats)[idx]],
+  geographic_distance = geosW_18s_lats[idx],
+  unifrac = uw_mat_wet_18s_lats[idx])
+
+idx <- lower.tri(geosW_18s_cont) 
+vario_dataW_18s_cont <- data.frame(
+  sample1 = rownames(geosW_18s_cont)[row(geosW_18s_cont)[idx]],
+  sample2 = colnames(geosW_18s_cont)[col(geosW_18s_cont)[idx]],
+  geographic_distance = geosW_18s_cont[idx],
+  unifrac = uw_mat_wet_18s_cont[idx])
+
+
+# RGM Dry
+idx <- lower.tri(geosRGMD_16s_lats)
+vario_dataRGMD_16s_lats <- data.frame(
+  sample1 = rownames(geosRGMD_16s_lats)[row(geosRGMD_16s_lats)[idx]],
+  sample2 = colnames(geosRGMD_16s_lats)[col(geosRGMD_16s_lats)[idx]],
+  geographic_distance = geosRGMD_16s_lats[idx],
+  unifrac = uw_mat_RGMD_16s_lats[idx])
+
+idx <- lower.tri(geosRGMD_16s_cont) 
+vario_dataRGMD_16s_cont <- data.frame(
+  sample1 = rownames(geosRGMD_16s_cont)[row(geosRGMD_16s_cont)[idx]],
+  sample2 = colnames(geosRGMD_16s_cont)[col(geosRGMD_16s_cont)[idx]],
+  geographic_distance = geosRGMD_16s_cont[idx],
+  unifrac = uw_mat_RGMD_16s_cont[idx])
+
+idx <- lower.tri(geosRGMD_18s_lats) 
+vario_dataRGMD_18s_lats <- data.frame(
+  sample1 = rownames(geosRGMD_18s_lats)[row(geosRGMD_18s_lats)[idx]],
+  sample2 = colnames(geosRGMD_18s_lats)[col(geosRGMD_18s_lats)[idx]],
+  geographic_distance = geosRGMD_18s_lats[idx],
+  unifrac = uw_mat_RGMD_18s_lats[idx])
+
+idx <- lower.tri(geosRGMD_18s_cont) 
+vario_dataRGMD_18s_cont <- data.frame(
+  sample1 = rownames(geosRGMD_18s_cont)[row(geosRGMD_18s_cont)[idx]],
+  sample2 = colnames(geosRGMD_18s_cont)[col(geosRGMD_18s_cont)[idx]],
+  geographic_distance = geosRGMD_18s_cont[idx],
+  unifrac = uw_mat_RGMD_18s_cont[idx])
+
+
+
+
+
 #plot to vizualize
-ggplot(vario_dataW_16s_cont, aes(x = geographic_distance, y = unifrac)) +
+ggplot(vario_dataRGMD_18s_lats, aes(x = geographic_distance, y = unifrac)) +
   geom_point(alpha = 0.4, size = 1) +
   labs(
     x = "Distance between samples (m)",
-    y = "Weighted UniFrac dissimilarity", 
-    title = "16s controls") +
-  theme_classic()
+    y = "Weighted UniFrac dissimilarity") +
+  theme_bw() +
+  scale_x_continuous(
+    breaks = seq(0, max(vario_dataRGMD_18s_lats$geographic_distance), by = 500) ) +
+  scale_y_continuous(
+    breaks = seq(0, 1, by = 0.01) ) 
 
 
 ### Modelling with a spherical variogram model ###
@@ -187,37 +307,45 @@ spherical_model <- function(h, nugget, sill, range) {
 }
 
 # Nelder-Mead nonlinear algorithm to fit the semivariogram model (sensu King et al 2010)
-#Based on visualizations, input a priori nugget, sill, and range values (these differ for each dataset)
 
-#16s Wet Controls: 0.1, 0.25, 1000
-#16s Wet Latrines: 0.1, 0.14, 250
+#Estimate starting parameters: 
+nugget0 <- mean(vario_dataRGMD_18s_lats$unifrac[
+  vario_dataRGMD_18s_lats$geographic_distance < quantile(
+    vario_dataRGMD_18s_lats$geographic_distance, 0.05)]) #mean of 5th percentile wufs 
+sill0 <- max(vario_dataRGMD_18s_lats$unifrac) - nugget0 #this is actually the partial sill 
+#set range emperically by looking at graph 
 
-
+#16s wet + RMGD lats: 100
+#16s w cont: 2000
+#18s W lats: 250 
+#16s RGM cont: 1000
+#18s RGM lats: 250
+#18s w cont: 750
+#18s RGM cont: 200
 
 fit_spherical <- optim(
   par = c(
-    nugget = 0.1,
-    sill = 0.14,
-    range = 250),
+    nugget = nugget0,
+    sill = sill0,
+    range = 200),
   fn = function(par) {
     predicted <- spherical_model(
-      vario_dataW_16s_lats$geographic_distance, 
+      vario_dataRGMD_18s_lats$geographic_distance, 
       nugget = par[1],
       sill = par[2],
       range = par[3])
-    sum((vario_dataW_16s_lats$unifrac - predicted)^2)
+    sum((vario_dataRGMD_18s_lats$unifrac - predicted)^2)
   },
   method = "Nelder-Mead")
 
 #View estmated parameters
 fit_spherical$par
-range_m <- fit_spherical$par["range"]
 
 #DF with evenly spaced distances for plotting predicted model
 curve_data <- data.frame(
   geographic_distance = seq(
-    min(vario_dataW_16s_lats$geographic_distance),
-    max(vario_dataW_16s_lats$geographic_distance),
+    min(vario_dataRGMD_18s_lats$geographic_distance),
+    max(vario_dataRGMD_18s_lats$geographic_distance),
     length.out = 200 ))
 
 #Predict wufs at each distance from the model
@@ -232,69 +360,22 @@ nugget <- fit_spherical$par["nugget"]
 sill <- fit_spherical$par["sill"]
 range <- fit_spherical$par["range"]
 
-ggplot(vario_dataW_16s_lats,
-       aes(x = geographic_distance, y = unifrac)) +
+ggplot(vario_dataRGMD_18s_lats, aes(x = geographic_distance, y = unifrac)) +
   geom_point(alpha = 0.3, size = 1) +
-  
-  # fitted spherical curve
-  geom_line(
-    data = curve_data,
-    aes(x = geographic_distance, y = unifrac),
-    color = "blue",
-    linewidth = 1
-  ) +
-  
-  # nugget line
-  geom_hline(
-    yintercept = nugget,
-    linetype = "dashed",
-    color = "red"
-  ) +
-  
-  # sill line (nugget + sill)
-  geom_hline(
-    yintercept = nugget + sill,
-    linetype = "dashed",
-    color = "darkgreen"
-  ) +
-  
-  # range line
-  geom_vline(
-    xintercept = range,
-    linetype = "dashed",
-    color = "purple"
-  ) +
-  
-  annotate(
-    "text",
-    x = range,
-    y = max(vario_dataW_16s_cont$unifrac),
-    label = paste0("Range = ", round(range, 1), " m"),
-    angle = 90,
-    vjust = -0.5
-  ) +
-  
-  annotate(
-    "text",
-    x = max(vario_dataW_16s_cont$geographic_distance) * 0.7,
-    y = nugget,
-    label = paste0("Nugget = ", round(nugget, 3)),
-    color = "red"
-  ) +
-  
-  annotate(
-    "text",
-    x = max(vario_dataW_16s_cont$geographic_distance) * 0.7,
-    y = nugget + sill,
-    label = paste0("Sill = ", round(nugget + sill, 3)),
-    color = "darkgreen"
-  ) +
-  
+  geom_line(data = curve_data, aes(x = geographic_distance, y = unifrac), color = "blue", linewidth = 1) +
+  geom_hline(yintercept = nugget, linetype = "dashed", color = "red") +
+  geom_hline(yintercept = nugget + sill, linetype = "dashed", color = "darkgreen") +
+  geom_vline(xintercept = range, linetype = "dashed", color = "purple") +
+  annotate("text", x = range, y = max(vario_dataRGMD_18s_lats$unifrac),
+    label = paste0("Range = ", round(range, 1), " m"), angle = 90, vjust = -0.5) + 
+  annotate("text", x = max(vario_dataRGMD_18s_lats$geographic_distance) * 0.7, y = nugget,
+    label = paste0("Nugget = ", round(nugget, 3)), color = "red") + 
+  annotate("text", x = max(vario_dataRGMD_18s_lats$geographic_distance) * 0.7, y = nugget + sill,
+    label = paste0("Sill = ", round(nugget + sill, 3)), color = "darkgreen") +
   labs(
     x = "Distance between samples (m)",
     y = "Weighted UniFrac dissimilarity",
-    title = "16s latrines"
-  ) +
+    title = "18s RGM Dry latrines") +
   theme_bw() + 
   theme
 
