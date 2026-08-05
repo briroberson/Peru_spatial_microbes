@@ -1,4 +1,6 @@
-######Camera trap R stuff
+######Camera trap vicuna movement
+library(tidyverse)
+
 
 ##CamtrapDP
 #https://inbo.github.io/camtrapdp/
@@ -6,8 +8,9 @@ install.packages("camtrapdp")
 
 library(camtrapdp)
 
+
 #import data from agouti
-full_agouti_data <- read_camtrapdp("C:/Users/natsw/Documents/Trash/Data/vicua-dung-piles-20260304173846/datapackage.json")
+full_agouti_data <- read_camtrapdp("vicuna_cam_zip/datapackage.json")
 
 ##CamtrapR
 #https://jniedballa.github.io/camtrapR/index.html
@@ -17,10 +20,10 @@ install.packages("camtrapR")
 library(camtrapR)
 
 #convert camtrapDP format into camtrapR format
-camtrapR <- readcamtrapDP(deployments_file = "C:/Users/natsw/Documents/Trash/Data/vicua-dung-piles-20260304173846/deployments.csv",
-              media_file = "C:/Users/natsw/Documents/Trash/Data/vicua-dung-piles-20260304173846/media.csv",
-              observations_file = "C:/Users/natsw/Documents/Trash/Data/vicua-dung-piles-20260304173846/observations.csv",
-              datapackage_file = "C:/Users/natsw/Documents/Trash/Data/vicua-dung-piles-20260304173846/datapackage.json")
+camtrapR <- read_camtrapdp(deployments_file = "vicuna_cam_zip/deployments.csv",
+              media_file = "vicuna_cam_zip/media.csv",
+              observations_file = "vicuna_cam_zip/observations.csv",
+              datapackage_file = "vicuna_cam_zip/datapackage.json")
 
 ##Camtraptor
 #https://inbo.github.io/camtraptor/index.html
@@ -31,8 +34,34 @@ devtools::install_github("inbo/camtraptor")
 library(camtraptor)
 
 #############convert the data to an older version of the camtrapDP format
-legacyagouti_3.4 <- read_camtrap_dp(file = "C:/Users/natsw/Documents/Trash/Data/vicua-dung-piles-20260304173846/datapackage.json",
+legacyagouti_3.4 <- read_camtrapdp(file = "vicuna_cam_zip/datapackage.json",
                                     media = TRUE, path = lifecycle::deprecated())
+
+#extract data components 
+deployments <- deployments(legacyagouti_3.4)
+media <- media(legacyagouti_3.4)
+observations <- observations(legacyagouti_3.4)
+
+#create a record table 
+recordtable_3.4 <- media(legacyagouti_3.4)
+recordtable_3.4$Station <- recordtable_3.4$deploymentID #assign camera station (which is our deployment name)
+recordtable_3.4$DateTimeOriginal <- as.POSIXct(recordtable_3.4$timestamp, tz = "UTC") #convert the timestamp
+recordtable_3.4 <- recordtable_3.4 %>%
+  distinct(Station, DateTimeOriginal, .keep_all = TRUE) #remove duplicate records (equal to prior removeDuplicateRecords = TRUE in Morgan's code)
+
+#filter for independent observations - >30mins 
+recordtable_indp <- recordtable_3.4 %>%
+  arrange(Station, DateTimeOriginal) %>%
+  group_by(Station) %>%
+  mutate(
+    time_diff = as.numeric(
+      difftime(DateTimeOriginal,
+               lag(DateTimeOriginal),
+               units = "mins"))) %>%
+  filter(is.na(time_diff) | time_diff >= 30) %>%
+  ungroup() %>%
+  select(-time_diff)
+
 
 ###create a record table for all observations
 get_record_table(
