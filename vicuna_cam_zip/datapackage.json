@@ -1,0 +1,713 @@
+{
+  "profile": "https://raw.githubusercontent.com/tdwg/camtrap-dp/1.0/camtrap-dp-profile.json",
+  "name": "vicua-dung-piles-20260304173846",
+  "id": "29ebfa0e-8b1a-4280-9f37-019b62f623c5",
+  "created": "2026-03-04T17:38:46Z",
+  "contributors": [
+    {
+      "title": "Abby Shell",
+      "email": "shellal@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Agouti Admins",
+      "email": "agouti@wur.nl",
+      "role": "contributor",
+      "organization": "Wageningen University"
+    },
+    {
+      "title": "Amanda Eckhoff",
+      "email": "eckhofax@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Audri Bridi",
+      "email": "bridieb@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Briana Roberson",
+      "email": "lvbj3q@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Briann Lee",
+      "email": "Briannspersonal@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Carly Anderson",
+      "email": "cmichelle003@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Carter Donegan",
+      "email": "donegace@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Casey Hough",
+      "email": "houghct@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Cydney Crouch",
+      "email": "crouchcl@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Daisy Anderson",
+      "email": "daisyelizabethanderson1@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Daniela Vitiello",
+      "email": "vitielda@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Daniel Dockendorf",
+      "email": "dockendl@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Garrett Schultz",
+      "email": "schultgs@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Hayli Campbell",
+      "email": "Campb7hm@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Henry Malin",
+      "email": "malinhl@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "James Sejas",
+      "email": "sejasjames23@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Jaquelin Portillo",
+      "email": "elizzzz0510@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Jessie Williamson",
+      "email": "jessie.williamson@uwyo.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Juliette Suarez Robles",
+      "email": "juliettesuarez27@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Katherine Doyle",
+      "email": "kdoyle@umass.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Katie Campbell",
+      "email": "campb9ca@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Kaya Williams",
+      "email": "will42ka@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Kaylee Melton",
+      "email": "meltonkb@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "KE Reider",
+      "email": "reiderke@jmu.edu",
+      "role": "principalInvestigator"
+    },
+    {
+      "title": "Kiersten Hannah",
+      "email": "hanna3ka@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Lauren Witmer",
+      "email": "laurenwitmer11@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Lea Crowder",
+      "email": "Crowdell@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Mariah Paulus",
+      "email": "paulusmg@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Mia Donegal",
+      "email": "donegamc@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Miah Saba",
+      "email": "miah.saba@yahoo.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Morgan Bailey",
+      "email": "mwbailey129@gmail.com",
+      "role": "contributor"
+    },
+    {
+      "title": "Natalie Buford",
+      "email": "bufordnm@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "Tony gelona",
+      "email": "gelonaar@dukes.jmu.edu",
+      "role": "contributor"
+    },
+    {
+      "title": "James Madison University",
+      "role": "rightsHolder"
+    },
+    {
+      "title": "KE Reider",
+      "role": "contact"
+    },
+    {
+      "title": "KE Reider",
+      "role": "principalInvestigator"
+    }
+  ],
+  "image": "https://www.agouti.eu/uploads/project-images/262be458-8645-4422-a08c-5e8dc60d0a35.JPG",
+  "sources": [
+    {
+      "title": "Agouti",
+      "path": "https://www.agouti.eu",
+      "email": "agouti@wur.nl",
+      "version": "v4"
+    }
+  ],
+  "project": {
+    "id": "262be458-8645-4422-a08c-5e8dc60d0a35",
+    "title": "Vicuña dung piles",
+    "samplingDesign": "targeted",
+    "captureMethod": [
+      "activityDetection",
+      "timeLapse"
+    ],
+    "individualAnimals": false,
+    "observationLevel": [
+      "event"
+    ]
+  },
+  "spatial": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -71.08361,
+          -13.75444
+        ],
+        [
+          -71.08361,
+          -13.75444
+        ],
+        [
+          -71.08361,
+          -13.75444
+        ],
+        [
+          -71.08361,
+          -13.75444
+        ],
+        [
+          -71.08361,
+          -13.75444
+        ]
+      ]
+    ]
+  },
+  "temporal": {
+    "start": "2023-07-03",
+    "end": "2025-12-11"
+  },
+  "taxonomic": [
+    {
+      "scientificName": "Asthenes humilis",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/67W8K",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Furnariidae",
+      "vernacularNames": {
+        "eng": "streak-throated canastero"
+      }
+    },
+    {
+      "scientificName": "Attagis gayi",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/5W9ZF",
+      "taxonRank": "species",
+      "order": "Charadriiformes",
+      "family": "Thinocoridae",
+      "vernacularNames": {
+        "eng": "rufous-bellied seedsnipe"
+      }
+    },
+    {
+      "scientificName": "Auliscomys",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/35RK",
+      "taxonRank": "genus",
+      "order": "Rodentia",
+      "family": "Cricetidae",
+      "vernacularNames": {
+        "eng": "Big-eared Mice",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Aves",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/V2",
+      "taxonRank": "class",
+      "order": "",
+      "family": "",
+      "vernacularNames": {
+        "eng": "bird sp.",
+        "nld": "vogel"
+      }
+    },
+    {
+      "scientificName": "Bubo magellanicus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/68SFN",
+      "taxonRank": "species",
+      "order": "Strigiformes",
+      "family": "Striginae",
+      "vernacularNames": {
+        "eng": "lesser horned owl"
+      }
+    },
+    {
+      "scientificName": "Buteo polyosoma",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/NYVL",
+      "taxonRank": "species",
+      "order": "Accipitriformes",
+      "family": "Accipitridae",
+      "vernacularNames": {
+        "eng": "variable hawk"
+      }
+    },
+    {
+      "scientificName": "Calomys lepidus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/PYL7",
+      "taxonRank": "species",
+      "order": "Rodentia",
+      "family": "Cricetidae",
+      "vernacularNames": {
+        "eng": "graceful laucha",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Chinchillula sahamae",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/69S4V",
+      "taxonRank": "species",
+      "order": "Rodentia",
+      "family": "Cricetidae",
+      "vernacularNames": {
+        "eng": "altiplano chinchilla mouse"
+      }
+    },
+    {
+      "scientificName": "Chloephaga melanoptera",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/5XX7T",
+      "taxonRank": "species",
+      "order": "Anseriformes",
+      "family": "Anatidae",
+      "vernacularNames": {
+        "eng": "andean goose"
+      }
+    },
+    {
+      "scientificName": "Cinclodes fuscus albiventris",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/BQJJH",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Furnariidae",
+      "vernacularNames": {}
+    },
+    {
+      "scientificName": "Cricetidae",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/8P5",
+      "taxonRank": "family",
+      "order": "Rodentia",
+      "family": "Cricetidae",
+      "vernacularNames": {
+        "eng": "hamsters, voles, lemmings, and New World rats and mice",
+        "nld": "hamsters, woelmuizen, lemmingen"
+      }
+    },
+    {
+      "scientificName": "Falco femoralis",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/6fd94c73-bce7-403f-ba14-e2ca666faa2f",
+      "taxonRank": "species",
+      "order": "Falconiformes",
+      "family": "Falconidae",
+      "vernacularNames": {
+        "eng": "aplomado falcon"
+      }
+    },
+    {
+      "scientificName": "gallinago andina",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/17343b67-644b-43d5-8070-51785255d407",
+      "taxonRank": "species",
+      "order": "charadriiformes",
+      "family": "scolopacidae",
+      "vernacularNames": {
+        "eng": "puna snipe"
+      }
+    },
+    {
+      "scientificName": "Geospizopsis plebejus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/edfcb194-36ee-402a-8bfe-9164da5040c0",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Thraupidae ",
+      "vernacularNames": {
+        "eng": "ash-breasted sierra finch"
+      }
+    },
+    {
+      "scientificName": "Geospizopsis unicolor",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/9G7WP",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Thraupidae",
+      "vernacularNames": {
+        "eng": "plumbeous sierra-finch"
+      }
+    },
+    {
+      "scientificName": "Hippocamelus antisensis",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/3LZJW",
+      "taxonRank": "species",
+      "order": "Artiodactyla",
+      "family": "Cervidae",
+      "vernacularNames": {
+        "eng": "taruca",
+        "nld": "taruca"
+      }
+    },
+    {
+      "scientificName": "Homo sapiens",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/6MB3T",
+      "taxonRank": "species",
+      "order": "Primates",
+      "family": "Hominidae",
+      "vernacularNames": {
+        "eng": "human",
+        "nld": "mens"
+      }
+    },
+    {
+      "scientificName": "Idiopsar speculifer",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/9GBGW",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Thraupidae",
+      "vernacularNames": {
+        "eng": "white-winged diuca finch"
+      }
+    },
+    {
+      "scientificName": "Lagidium viscacia",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/3RX58",
+      "taxonRank": "species",
+      "order": "Rodentia",
+      "family": "Chinchillidae",
+      "vernacularNames": {
+        "eng": "viscacha",
+        "nld": "viscacha"
+      }
+    },
+    {
+      "scientificName": "Leopardus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/5CC6",
+      "taxonRank": "genus",
+      "order": "Carnivora",
+      "family": "Felidae",
+      "vernacularNames": {
+        "eng": "Leopardus sp"
+      }
+    },
+    {
+      "scientificName": "Leopardus jacobitus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/3T78B",
+      "taxonRank": "species",
+      "order": "Carnivora",
+      "family": "Felidae",
+      "vernacularNames": {
+        "eng": "Andean cat",
+        "nld": "Andeskat"
+      }
+    },
+    {
+      "scientificName": "Leopardus pajeros",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/3T78C",
+      "taxonRank": "species",
+      "order": "Carnivora",
+      "family": "Felidae",
+      "vernacularNames": {
+        "eng": "pampas cat",
+        "nld": "pampaskat"
+      }
+    },
+    {
+      "scientificName": "Lepus europaeus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/6PPYF",
+      "taxonRank": "species",
+      "order": "Lagomorpha",
+      "family": "Leporidae",
+      "vernacularNames": {
+        "eng": "European hare",
+        "nld": "haas"
+      }
+    },
+    {
+      "scientificName": "Liolaemus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/62YHL",
+      "taxonRank": "genus",
+      "order": "Iguania",
+      "family": "Liolaemidae",
+      "vernacularNames": {
+        "eng": "Liolaemus sp"
+      }
+    },
+    {
+      "scientificName": "Lycalopex culpaeus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/3WJ93",
+      "taxonRank": "species",
+      "order": "Carnivora",
+      "family": "Canidae",
+      "vernacularNames": {
+        "eng": "Andean fox",
+        "nld": "Andesvos"
+      }
+    },
+    {
+      "scientificName": "Mammalia",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/6224G",
+      "taxonRank": "class",
+      "order": "",
+      "family": "",
+      "vernacularNames": {
+        "eng": "mammal sp.",
+        "nld": "zoogdier"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/5VW5",
+      "taxonRank": "genus",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "Muscisaxicola sp"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola albilora",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/44Q7N",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "White-browed Ground Tyrant",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola cinereus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/44Q7T",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "cinereous ground tyrant"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola flavinucha",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/44Q7V",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "Ochre-naped Ground Tyrant",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola frontalis",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/44Q7X",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "black-fronted ground tyrant",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola griseus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/44Q7Y",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "taczanowskis ground tyrant"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola juninensis",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/44Q7Z",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "puna ground tyrant"
+      }
+    },
+    {
+      "scientificName": "Muscisaxicola maculirostris",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/e1f93f2c-b7d7-4fa1-9788-49f7f5ae03b9",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Tyrannidae",
+      "vernacularNames": {
+        "eng": "spot-billed ground tyrant"
+      }
+    },
+    {
+      "scientificName": "Phalcoboenus megalopterus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/46d47e81-ca84-4eb1-a97f-df72e5cfbc06",
+      "taxonRank": "species",
+      "order": "Falconiformes",
+      "family": "Falconidae",
+      "vernacularNames": {
+        "eng": "mountain caracara",
+        "nld": "Andescaracara"
+      }
+    },
+    {
+      "scientificName": "Phyllotis osilae",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/4HD2F",
+      "taxonRank": "species",
+      "order": "Rodentia",
+      "family": "Cricetidae",
+      "vernacularNames": {
+        "eng": "Bunchgrass Leaf-eared Mouse",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Puma concolor",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/4QHKG",
+      "taxonRank": "species",
+      "order": "Carnivora",
+      "family": "Felidae",
+      "vernacularNames": {
+        "eng": "cougar",
+        "nld": "poema"
+      }
+    },
+    {
+      "scientificName": "Punomys kofordi",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/6WPH8",
+      "taxonRank": "species",
+      "order": "Rodentia",
+      "family": "Cricetidae",
+      "vernacularNames": {
+        "eng": "Kofords puna mouse",
+        "nld": "NULL"
+      }
+    },
+    {
+      "scientificName": "Spinus atratus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/4Z65J",
+      "taxonRank": "species",
+      "order": "Passeriformes",
+      "family": "Fringillidae",
+      "vernacularNames": {
+        "eng": "black siskin"
+      }
+    },
+    {
+      "scientificName": "Thinocorus orbignyianus",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/56H25",
+      "taxonRank": "species",
+      "order": "Charadriiformes",
+      "family": "Thinocoridae",
+      "vernacularNames": {
+        "eng": "grey-breasted seedsnipe"
+      }
+    },
+    {
+      "scientificName": "Tinamotis pentlandii",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/7CB6X",
+      "taxonRank": "species",
+      "order": "Tinamiformes",
+      "family": "Tinamidae",
+      "vernacularNames": {
+        "eng": "puna tinamou"
+      }
+    },
+    {
+      "scientificName": "Vicugna vicugna",
+      "taxonID": "https://www.checklistbank.org/dataset/COL2023/taxon/5BD74",
+      "taxonRank": "species",
+      "order": "Artiodactyla",
+      "family": "Camelidae",
+      "vernacularNames": {
+        "eng": "vicuña",
+        "nld": "vicuña"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "deployments",
+      "path": "deployments.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": "https://raw.githubusercontent.com/tdwg/camtrap-dp/1.0/deployments-table-schema.json"
+    },
+    {
+      "name": "media",
+      "path": "media.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": "https://raw.githubusercontent.com/tdwg/camtrap-dp/1.0/media-table-schema.json"
+    },
+    {
+      "name": "observations",
+      "path": "observations.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": "https://raw.githubusercontent.com/tdwg/camtrap-dp/1.0/observations-table-schema.json"
+    }
+  ]
+}
