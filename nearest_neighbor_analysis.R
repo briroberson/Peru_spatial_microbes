@@ -309,10 +309,10 @@ spherical_model <- function(h, nugget, sill, range) {
 # Nelder-Mead nonlinear algorithm to fit the semivariogram model (sensu King et al 2010)
 
 #Estimate starting parameters: 
-nugget0 <- mean(vario_dataRGMD_18s_lats$unifrac[
-  vario_dataRGMD_18s_lats$geographic_distance < quantile(
-    vario_dataRGMD_18s_lats$geographic_distance, 0.05)]) #mean of 5th percentile wufs 
-sill0 <- max(vario_dataRGMD_18s_lats$unifrac) - nugget0 #this is actually the partial sill 
+nugget0 <- mean(vario_dataRGMD_16s_cont$unifrac[
+  vario_dataRGMD_16s_cont$geographic_distance < quantile(
+    vario_dataRGMD_16s_cont$geographic_distance, 0.05)]) #mean of 5th percentile wufs 
+sill0 <- max(vario_dataRGMD_16s_cont$unifrac) - nugget0 #this is actually the partial sill 
 #set range emperically by looking at graph 
 
 #16s wet + RMGD lats: 100
@@ -327,14 +327,14 @@ fit_spherical <- optim(
   par = c(
     nugget = nugget0,
     sill = sill0,
-    range = 200),
+    range = 1000),
   fn = function(par) {
     predicted <- spherical_model(
-      vario_dataRGMD_18s_lats$geographic_distance, 
+      vario_dataRGMD_16s_cont$geographic_distance, 
       nugget = par[1],
       sill = par[2],
       range = par[3])
-    sum((vario_dataRGMD_18s_lats$unifrac - predicted)^2)
+    sum((vario_dataRGMD_16s_cont$unifrac - predicted)^2)
   },
   method = "Nelder-Mead")
 
@@ -344,8 +344,8 @@ fit_spherical$par
 #DF with evenly spaced distances for plotting predicted model
 curve_data <- data.frame(
   geographic_distance = seq(
-    min(vario_dataRGMD_18s_lats$geographic_distance),
-    max(vario_dataRGMD_18s_lats$geographic_distance),
+    min(vario_dataRGMD_16s_cont$geographic_distance),
+    max(vario_dataRGMD_16s_cont$geographic_distance),
     length.out = 200 ))
 
 #Predict wufs at each distance from the model
@@ -360,22 +360,22 @@ nugget <- fit_spherical$par["nugget"]
 sill <- fit_spherical$par["sill"]
 range <- fit_spherical$par["range"]
 
-ggplot(vario_dataRGMD_18s_lats, aes(x = geographic_distance, y = unifrac)) +
+ggplot(vario_dataRGMD_16s_cont, aes(x = geographic_distance, y = unifrac)) +
   geom_point(alpha = 0.3, size = 1) +
   geom_line(data = curve_data, aes(x = geographic_distance, y = unifrac), color = "blue", linewidth = 1) +
   geom_hline(yintercept = nugget, linetype = "dashed", color = "red") +
   geom_hline(yintercept = nugget + sill, linetype = "dashed", color = "darkgreen") +
   geom_vline(xintercept = range, linetype = "dashed", color = "purple") +
-  annotate("text", x = range, y = max(vario_dataRGMD_18s_lats$unifrac),
+  annotate("text", x = range, y = max(vario_dataRGMD_16s_cont$unifrac),
     label = paste0("Range = ", round(range, 1), " m"), angle = 90, vjust = -0.5) + 
-  annotate("text", x = max(vario_dataRGMD_18s_lats$geographic_distance) * 0.7, y = nugget,
+  annotate("text", x = max(vario_dataRGMD_16s_cont$geographic_distance) * 0.7, y = nugget,
     label = paste0("Nugget = ", round(nugget, 3)), color = "red") + 
-  annotate("text", x = max(vario_dataRGMD_18s_lats$geographic_distance) * 0.7, y = nugget + sill,
+  annotate("text", x = max(vario_dataRGMD_16s_cont$geographic_distance) * 0.7, y = nugget + sill,
     label = paste0("Sill = ", round(nugget + sill, 3)), color = "darkgreen") +
   labs(
     x = "Distance between samples (m)",
     y = "Weighted UniFrac dissimilarity",
-    title = "18s RGM Dry latrines") +
+    title = "16s RGM Dry controls") +
   theme_bw() + 
   theme
 
