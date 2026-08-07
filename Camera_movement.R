@@ -1,6 +1,67 @@
 ######Camera trap vicuna movement
 library(tidyverse)
+library(gganimate)
+library(ggplot2)
+library(readr)
+library(sf)
+library(spatstat)
+library(spatstat.geom)
+library(ggspatial)
+library(mapedit)
+library(basemaps)
+library(stars)
+library(raster)
+library(grid)
+library(gridExtra)
+library(metR)
+library(ggsflabel)
+library(rnaturalearth)
+library(cowplot)
+library(ggspatial)
+library(geodata)
+library(terra)
+library(prettymapr)
+library(camtrapdp)
+library(pals)
 
+#cute theme for map
+theme_map <- function(...) {  
+  theme_minimal() +
+    theme(
+      axis.text.x=element_text(size=12),
+      axis.text.y = element_text(size = 12, margin = ),
+      axis.title.x = element_text(size = 18, face = "bold",color = "black", margin = margin(t = 10)),
+      axis.title.y = element_text(face="bold", size = 18, color = "black",  margin = margin(r = 10)), 
+      legend.text = element_text(face = "bold", size = 18),  
+      legend.title = NULL,
+      legend.key.width = unit(4, "cm"),   # longer horizontal legend
+      legend.key.height = unit(2, "cm"),
+      legend.position = "top",
+      # panel.grid.minor = element_line(color = "#ebebe5", size = 0.2),
+      panel.grid.major = element_line(color = "#ebebe5", size = 0.2),
+      panel.grid.minor = element_blank(),
+      plot.background = element_rect(fill = "#f5f5f2", color = NA), 
+      panel.background = element_rect(fill = "#f5f5f2", color = NA), 
+      legend.background = element_rect(fill = "#f5f5f2", color = NA),
+      panel.border = element_blank(),
+      plot.title = element_text(size = 22, face = "bold", color = "black", hjust = 0.5),
+      plot.subtitle = element_text(size = 18, face = "bold", color = "black", hjust = 0.5),
+      ...
+    )
+}
+
+#or reg theme 
+theme<-theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"),
+             axis.title.y = element_text(face="bold", size = 18, margin = margin(r = 10)), 
+             axis.text.x = element_text(size = 16),
+             axis.text.y = element_text(size = 16),
+             axis.title.x = element_text(size = 18, face = "bold",color = "black"),
+             plot.margin = unit(c(0.1,0.1,0,0.1),"cm") ,
+             strip.text = element_text(face = "bold", size = 16), 
+             legend.position = "none")
+
+
+#MORGAN'S TUTORIAL CODE: 
 
 ##CamtrapDP
 #https://inbo.github.io/camtrapdp/
@@ -141,8 +202,6 @@ shannon_matrix <- daily_by_loc %>%
   summarise(across(where(is.numeric), sum)) %>%
   column_to_rownames("locationName")
 
-###Shannon diversity
-diversity(shannon_matrix, index = "shannon")
 
 ###accumulation curve example
 #extract tables from data
@@ -185,84 +244,230 @@ comm_trapdays <- obs_full2 %>%
   select(-deploymentID, -date) %>%
   as.matrix()
 
-#run specaccum
-acc_trapdays <- specaccum(comm_trapdays, method = "random", permutations = 1000)
 
-#accumulation curve pooled for all locations
-acc_trapdays_pooled <- specaccum(comm_trapdays, method = "random", permutations = 1000)
 
-#convert to dataframe with 95% CI
-acc_df_pooled <- data.frame(
-  effort = acc_trapdays_pooled$sites,
-  richness = acc_trapdays_pooled$richness,
-  sd = acc_trapdays_pooled$sd
-) %>%
+#VICUNA MAP CODE: 
+camtrap <- read_camtrapdp("vicuna_cam_zip/datapackage.json") #read in data
+camtrap_vicuna <- filter_observations(camtrap, scientificName == "Vicugna vicugna") #filter dp obj for vicuna only
+#extract filtered tables 
+obs_vicuna <- observations(camtrap_vicuna)
+deploy_vicuna <- deployments(camtrap_vicuna)
+names(deploy_vicuna) #check for lat-long coords
+
+#create a DF to use in the map 
+vicuna_mov <- obs_vicuna %>%
+  left_join(deploy_vicuna %>%
+      dplyr::select(deploymentID, latitude, longitude, locationName),
+    by = "deploymentID") %>%
+  mutate(date = as.Date(eventStart))
+
+#define extent for basemap
+ext <- draw_ext() #draw desired rectangle around latrine points 
+ext_prj <- st_transform(ext, 32719) #fix prj to UTM zone 19S
+
+# Save extent to an RDS file
+saveRDS(ext_prj, "vicmov_extent.rds")
+ext_prj <- readRDS("vicmov_extent.rds")
+
+#pull basemap (ESRI World Imagery)
+set_defaults(map_service = "esri", map_type = "world_imagery")
+basemap <- basemap_magick(ext_prj)
+
+#convert magick basemap raster
+basemap_raster <- as.raster(basemap)
+#define bounding box for basemap 
+bbox <- st_bbox(ext_prj)
+
+#convert deployment coords to sf object 
+vicuna__mov_sf <- st_as_sf(
+  vicuna_mov,
+  coords = c("longitude", "latitude"),
+  crs = 4326) %>% 
+  st_transform(32719)  #UTM Z 19S
+
+coords <- st_coordinates(vicuna__mov_sf)
+vicuna_sf <- vicuna__mov_sf %>%
   mutate(
-    lower = richness - 1.96 * sd,
-    upper = richness + 1.96 * sd
-  )
+    X = coords[, 1],
+    Y = coords[, 2]) #X Y coords for ggplot 
 
-#graph
-ggplot(acc_df_pooled, aes(x = effort, y = richness)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper),
-              fill = "lightblue", alpha = 0.4) +
-  geom_line(color = "darkblue", size = 1.2) +
+
+#Additional map elements
+vicuna_sf <- vicuna_sf %>%
+  mutate(datetime = as.POSIXct(eventStart, tz = "UTC")) #create formatted date/time column for gganimate
+vicuna_sf <- vicuna_sf %>%
+  mutate(hour = hour(datetime)) #create hour variable for color scheme
+range(vicuna_sf$datetime) #check
+vicuna_track <- vicuna_sf %>%
+  arrange(datetime) %>%
+  mutate(
+    X_prev = lag(X),
+    Y_prev = lag(Y)) %>%
+  filter(!is.na(X_prev)) #df for 'tracks'
+camera_locations <- deployments(camtrap_vicuna) %>%
+  dplyr::select(deploymentID, locationName, latitude, longitude) %>%
+  st_as_sf(
+    coords = c("longitude", "latitude"),
+    crs = 4326) %>%
+  st_transform(3857) #df for static camera loc points
+coords <- st_coordinates(camera_locations)
+camera_locations <- camera_locations %>%
+  mutate(
+    X = coords[,1],
+    Y = coords[,2]) #x y coords for ggplot
+
+
+vic_mov_anim <- ggplot() +
+  annotation_raster(
+    basemap_raster,
+    xmin = bbox["xmin"],
+    xmax = bbox["xmax"],
+    ymin = bbox["ymin"],
+    ymax = bbox["ymax"]) +
+  geom_point(
+    data = camera_locations,
+    aes(X, Y),
+    colour = "black",
+    size = 2,
+    shape = 21,
+    fill = "white",
+    stroke = 1) + 
+  geom_text(
+    data = camera_locations,
+    aes(X, Y, label = locationName),
+    nudge_y = 100,
+    size = 4) + 
+  geom_segment(
+    data = vicuna_track,
+    aes(
+      x = X_prev,
+      y = Y_prev,
+      xend = X,
+      yend = Y
+    ),
+    colour = "white",
+    linewidth = 0.8,
+    alpha = 0.5
+  ) + 
+  geom_point(
+    data = vicuna_sf,
+    aes(X, Y, colour = hour),
+    size = 4) +
+  scale_colour_gradientn(
+    colours = pals::kovesi.cyclic_mygbm_30_95_c78_s25(256),
+    limits = c(0, 24),
+    breaks = c(0, 6, 12, 18, 24),
+    labels = c("00:00", "06:00", "12:00", "18:00", "24:00"), name = NULL) +
+  coord_sf(
+    xlim = c(bbox["xmin"], bbox["xmax"]),
+    ylim = c(bbox["ymin"], bbox["ymax"]),
+    expand = FALSE) +
+  theme_map() + 
+  guides(colour = guide_colourbar(
+      direction = "horizontal",
+      barwidth = 20,
+      barheight = 0.5)) + 
   labs(
-    x = "Trap-days",
-    y = "Species richness",
-    title = "Species Accumulation Curve (All Cameras Pooled)"
-  ) +
-  theme_minimal(base_size = 14) +
-  theme(
-    plot.title = element_text(face = "bold")
+    title = "Vicuña observations",
+    subtitle = "{frame_time}", 
+    x = "decimal Longitude (°)",
+    y = "decimal Latitude (°)")  + 
+  transition_time(datetime) + #animate by date/time
+  shadow_wake(
+    wake_length = 0.1,
+    alpha = TRUE)
+vic_mov_anim
+
+  
+#Generate animation
+gganimate::animate(vic_mov_anim, width = 900, height = 700, fps = 5)
+
+#to save  
+anim_save("vic_mov_anim.gif")
+
+#Try with leaflet
+library(leaflet)
+library(leaflet.extras2)
+
+vicuna_leaflet <- vicuna_sf %>%
+  st_transform(4326)
+
+coords <- st_coordinates(vicuna_leaflet)
+
+vicuna_leaflet <- vicuna_leaflet %>%
+  mutate(
+    lon = coords[,1],
+    lat = coords[,2],
+    datetime = as.POSIXct(datetime),
+    hour = hour(datetime) +
+      minute(datetime)/60
   )
 
-###diversity estimator
-estimator <- specpool(comm_trapdays, smallsample = TRUE)
-estimator
+camera_leaflet <- camera_locations %>%
+  st_transform(4326)
 
-#diversity estimator: birds only
-#filter bird and mammal species
-birds <- c(
-  "Idiopsar speculifer", "Geospizopsis unicolor", "Muscisaxicola griseus",
-  "Muscisaxicola cinereus", "Asthenes humilis", "Attagis gayi",
-  "Cinclodes albiventris", "Buteo polyosoma", "Phalcoboenus megalopterus",
-  "Muscisaxicola juninensis", "Muscisaxicola flavinucha",
-  "Chloephaga melanoptera", "Thinocorus orbignyianus",
-  "Tinamotis pentlandii", "Spinus atratus", "Geospizopsis plebejus",
-  "Muscisaxicola maculirostris", "Falco femoralis", "Gallinago andina",
-  "Muscisaxicola frontalis", "Muscisaxicola albilora",
-  "Bubo magellanicus"
-)
+cam_coords <- st_coordinates(camera_leaflet)
 
-mammals <- c(
-  "Lagidium viscacia", "Phyllotis osilae", "Lycalopex culpaeus",
-  "Leopardus pajeros", "Vicugna vicugna", "Hippocamelus antisensis",
-  "Leopardus jacobitus", "Chinchillula sahamae", "Puma concolor",
-  "Lepus europaeus", "Calomys lepidus", "Punomys kofordi", "Auliscomys spp"
-)
-
-#Build matrices
-obs_group_birdsmammals <- obs_full2 %>%
+camera_leaflet <- camera_leaflet %>%
   mutate(
-    group_new = case_when(
-      scientificName %in% birds ~ "Birds",
-      scientificName %in% mammals ~ "Mammals",
-      TRUE ~ NA_character_
-    )
+    lon = cam_coords[,1],
+    lat = cam_coords[,2]
+  )
+
+
+
+
+vicuna_leaflet <- vicuna_leaflet %>%
+  mutate(
+    datetime = format(datetime, "%Y-%m-%dT%H:%M:%SZ")
+  )
+
+
+
+m <- leaflet() %>%
+  addProviderTiles(
+    providers$Esri.WorldImagery
   ) %>%
-  filter(!is.na(group_new))
+  
+  # camera locations
+  addCircleMarkers(
+    data = camera_leaflet,
+    lng = ~lon,
+    lat = ~lat,
+    radius = 5,
+    color = "black",
+    fillColor = "white",
+    fillOpacity = 1,
+    popup = ~locationName
+  ) %>%
+  
+  # vicuña observations
+  addCircleMarkers(
+    data = vicuna_leaflet,
+    lng = ~lon,
+    lat = ~lat,
+    radius = 6,
+    color = "red",
+    fillOpacity = 0.8
+  ) %>%
+  
+  addTimeslider(
+    data = vicuna_leaflet,
+    options = timesliderOptions(
+      timeAttribute = "datetime",
+      position = "bottomleft"
+    )
+  )
+m
 
-comm_group_birdsmammals <- list(
-  Birds = comm_trapdays[, colnames(comm_trapdays) %in% birds, drop = FALSE],
-  Mammals = comm_trapdays[, colnames(comm_trapdays) %in% mammals, drop = FALSE]
-)
 
-#bird diversity
-estimator_birds <- specpool(comm_group_birdsmammals$Birds, smallsample = TRUE)
-estimator_birds
 
-#diversity estimator: mammals only
-#filter mammal species
-estimator_mammals <- specpool(comm_group_birdsmammals$Mammals, smallsample = TRUE)
-estimator_mammals
+
+
+
+
+
+
+
+
+
