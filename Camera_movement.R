@@ -388,78 +388,55 @@ anim_save("vic_mov_anim.gif")
 #Try with leaflet
 library(leaflet)
 library(leaflet.extras2)
+library(htmlwidgets)
+
 
 vicuna_leaflet <- vicuna_sf %>%
-  st_transform(4326)
+  st_transform(4326) #project
+camera_leaflet <- st_transform(camera_locations, 4326)
 
-coords <- st_coordinates(vicuna_leaflet)
+
+coords <- st_coordinates(vicuna_leaflet) #change coords to sf object
+camera_leaflet <- st_transform(camera_locations, 4326)
+camera_coords <- st_coordinates(camera_leaflet)
+camera_leaflet <- camera_leaflet %>% mutate(lng = camera_coords[,1], lat = camera_coords[,2])
 
 vicuna_leaflet <- vicuna_leaflet %>%
-  mutate(
-    lon = coords[,1],
+  mutate(lon = coords[,1],
     lat = coords[,2],
     datetime = as.POSIXct(datetime),
     hour = hour(datetime) +
-      minute(datetime)/60
-  )
-
-camera_leaflet <- camera_locations %>%
-  st_transform(4326)
-
-cam_coords <- st_coordinates(camera_leaflet)
-
-camera_leaflet <- camera_leaflet %>%
-  mutate(
-    lon = cam_coords[,1],
-    lat = cam_coords[,2]
-  )
-
-
+      minute(datetime)/60 ) #formatting for leaftlet
 
 
 vicuna_leaflet <- vicuna_leaflet %>%
   mutate(
-    datetime = format(datetime, "%Y-%m-%dT%H:%M:%SZ")
-  )
+    datetime = format(datetime, "%Y-%m-%dT%H:%M:%SZ")) #fix datetime format 
+
+#define colors 
+pal <- pals::kovesi.cyclic_mygbm_30_95_c78_s25(256)
+vicuna_leaflet <- vicuna_leaflet %>%
+  mutate(hour_color = pal[round(hour / 24 * 255) + 1])
 
 
+vicuna_mov_leaflet <- leaflet() %>%
+  addProviderTiles(providers$Esri.WorldImagery) %>%
+  addTimeslider(data = vicuna_leaflet, radius = 4, color = "yellow", 
+      options = timesliderOptions(
+      timeAttribute = "datetime", position = "topright", range = FALSE, alwaysShowDate = TRUE, follow = TRUE)) %>%
+  addCircleMarkers(data = camera_leaflet, lng = ~lng, lat = ~lat, radius = 2, popup = ~locationName,
+                   color = "black", fillColor = "black", fillOpacity = 1, stroke = TRUE, weight = 1) %>%
+  onRender("
+    function(el, x) {
+      var style = document.createElement('style');
+      style.innerHTML = '.leaflet-control-timecontrol { width: 400px !important; }';
+      document.head.appendChild(style);
+    }
+  ")
+vicuna_mov_leaflet
 
-m <- leaflet() %>%
-  addProviderTiles(
-    providers$Esri.WorldImagery
-  ) %>%
-  
-  # camera locations
-  addCircleMarkers(
-    data = camera_leaflet,
-    lng = ~lon,
-    lat = ~lat,
-    radius = 5,
-    color = "black",
-    fillColor = "white",
-    fillOpacity = 1,
-    popup = ~locationName
-  ) %>%
-  
-  # vicuña observations
-  addCircleMarkers(
-    data = vicuna_leaflet,
-    lng = ~lon,
-    lat = ~lat,
-    radius = 6,
-    color = "red",
-    fillOpacity = 0.8
-  ) %>%
-  
-  addTimeslider(
-    data = vicuna_leaflet,
-    options = timesliderOptions(
-      timeAttribute = "datetime",
-      position = "bottomleft"
-    )
-  )
-m
-
+#save as html 
+htmlwidgets::saveWidget(vicuna_mov_leaflet, "vicuna_movement_leaflet.html", selfcontained = TRUE)
 
 
 
