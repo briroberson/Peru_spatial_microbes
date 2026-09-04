@@ -24,7 +24,9 @@ library(prettymapr)
 library(camtrapdp)
 library(pals)
 
-#cute theme for map
+
+# cute theme for map ------------------------------------------------------
+
 theme_map <- function(...) {  
   theme_minimal() +
     theme(
@@ -61,7 +63,7 @@ theme<-theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"),
              legend.position = "none")
 
 
-#MORGAN'S TUTORIAL CODE: 
+# MORGAN'S TUTORIAL CODE --------------------------------------------------
 
 ##CamtrapDP
 #https://inbo.github.io/camtrapdp/
@@ -246,7 +248,8 @@ comm_trapdays <- obs_full2 %>%
 
 
 
-#VICUNA MAP CODE: 
+# VICUNA MAP CODE ---------------------------------------------------------
+
 camtrap <- read_camtrapdp("vicuna_cam_zip/datapackage.json") #read in data
 camtrap_vicuna <- filter_observations(camtrap, scientificName == "Vicugna vicugna") #filter dp obj for vicuna only
 #extract filtered tables 
@@ -385,65 +388,174 @@ gganimate::animate(vic_mov_anim, width = 900, height = 700, fps = 5)
 #to save  
 anim_save("vic_mov_anim.gif")
 
-#Try with leaflet
-library(leaflet)
-library(leaflet.extras2)
-library(htmlwidgets)
 
 
-vicuna_leaflet <- vicuna_sf %>%
-  st_transform(4326) #project
-camera_leaflet <- st_transform(camera_locations, 4326)
+# Movement analysis -------------------------------------------------------
 
+# Filter for independent observations, using same criteria as Morgan 
 
-coords <- st_coordinates(vicuna_leaflet) #change coords to sf object
-camera_leaflet <- st_transform(camera_locations, 4326)
-camera_coords <- st_coordinates(camera_leaflet)
-camera_leaflet <- camera_leaflet %>% mutate(lng = camera_coords[,1], lat = camera_coords[,2])
-
-vicuna_leaflet <- vicuna_leaflet %>%
-  mutate(lon = coords[,1],
-    lat = coords[,2],
-    datetime = as.POSIXct(datetime),
-    hour = hour(datetime) +
-      minute(datetime)/60 ) #formatting for leaftlet
-
-
-vicuna_leaflet <- vicuna_leaflet %>%
+obs_vicuna_ind <- obs_vicuna %>%
+  arrange(deploymentID, eventStart) %>%
+  group_by(deploymentID) %>%
   mutate(
-    datetime = format(datetime, "%Y-%m-%dT%H:%M:%SZ")) #fix datetime format 
+    delta_time = as.numeric(
+      difftime(eventStart, lag(eventStart), units = "mins"))) %>%
+  filter(
+    is.na(delta_time) | delta_time >= 30) %>%
+  ungroup() %>%
+  dplyr::select(
+    -mediaID,
+    -observationLevel,
+    -observationType,
+    -cameraSetupType,
+    -sex,
+    -taxon.taxonID,
+    -taxon.taxonRank,
+    -taxon.vernacularNames.nld, 
+    -(individualID:bboxHeight)
+  )
 
-#define colors 
-pal <- pals::kovesi.cyclic_mygbm_30_95_c78_s25(256)
-vicuna_leaflet <- vicuna_leaflet %>%
-  mutate(hour_color = pal[round(hour / 24 * 255) + 1])
+# Create a df containing all pairwise camera movement connections
+
+candidate_movements <- obs_vicuna_ind %>%
+  dplyr::select(
+    from_camera = deploymentID,
+    from_time = eventStart,
+    from_group = count) %>%
+  inner_join(
+    obs_vicuna_ind %>%
+      dplyr::select(
+        to_camera = deploymentID,
+        to_time = eventStart,
+        to_group = count),
+    by = character()) %>%
+  filter(
+    from_camera != to_camera,
+    to_time > from_time) %>%
+  mutate(
+    time_diff_hours = as.numeric(
+      difftime(to_time, from_time, units = "hours"))
+  )
+
+# Filter to a set difference in time between pairwise camera observations (6 hours?)
+# and select only observations where group size is the same, and not = 1
+
+candidate_movements <- candidate_movements %>%
+  filter(time_diff_hours <= 3) %>%
+  filter(from_group >= 2) %>%
+  filter(to_group >= 2) %>%
+  filter(from_group == to_group)
+
+# Join camera names 
+candidate_mov_all <- candidate_movements %>%
+  left_join(
+    deploy_vicuna %>% 
+      dplyr::select(deploymentID, locationName, latitude, longitude) %>%
+      rename(locationName_from = locationName, lat_from = latitude, lon_from = longitude),
+    by = c("from_camera" = "deploymentID")
+  ) %>%
+  left_join(
+    deploy_vicuna %>% 
+      dplyr::select(deploymentID, locationName, latitude, longitude) %>%
+      rename(locationName_to = locationName, lat_to = latitude, lon_to = longitude),
+    by = c("to_camera" = "deploymentID")
+  )
+
+# write to csv to look at agouti images 
+write_csv(candidate_mov_all, "candidiate_mov_all_3hrs.csv")
+
+library(ggrepel)
+
+# unique points for labeling (combine from + to into one set of unique locations)
+unique_points <- bind_rows(
+  candidate_mov_all %>% dplyr::select(lon = lon_from, lat = lat_from, locationName = locationName_from),
+  candidate_mov_all %>% dplyr::select(lon = lon_to, lat = lat_to, locationName = locationName_to)
+) %>% distinct()
+
+ggplot() +
+  geom_segment(
+    data = candidate_mov_all,
+    aes(x = lon_from, y = lat_from, xend = lon_to, yend = lat_to, color = from_group),
+    arrow = arrow(length = unit(0.2, "cm")), alpha = 0.6) +
+  scale_color_viridis_c(name = "Group size") +
+  geom_point(data = unique_points, aes(x = lon, y = lat), color = "black", size = 2) +
+  geom_text_repel(data = unique_points, aes(x = lon, y = lat, label = locationName),
+                  size = 3, max.overlaps = Inf) +
+  coord_fixed() +
+  theme_minimal() +
+  labs(title = "1 hour",
+       x = "Longitude", y = "Latitude")
 
 
-vicuna_mov_leaflet <- leaflet() %>%
-  addProviderTiles(providers$Esri.WorldImagery) %>%
-  addTimeslider(data = vicuna_leaflet, radius = 4, color = "yellow", 
-      options = timesliderOptions(
-      timeAttribute = "datetime", position = "topright", range = FALSE, alwaysShowDate = TRUE, follow = TRUE)) %>%
-  addCircleMarkers(data = camera_leaflet, lng = ~lng, lat = ~lat, radius = 2, popup = ~locationName,
-                   color = "black", fillColor = "black", fillOpacity = 1, stroke = TRUE, weight = 1) %>%
-  onRender("
-    function(el, x) {
-      var style = document.createElement('style');
-      style.innerHTML = '.leaflet-control-timecontrol { width: 400px !important; }';
-      document.head.appendChild(style);
-    }
-  ")
-vicuna_mov_leaflet
-
-#save as html 
-htmlwidgets::saveWidget(vicuna_mov_leaflet, "vicuna_movement_leaflet.html", selfcontained = TRUE)
+# including singular vicuna -----------------------------------------------
 
 
+candidate_movements_sing <- obs_vicuna_ind %>%
+  dplyr::select(
+    from_camera = deploymentID,
+    from_time = eventStart,
+    from_group = count) %>%
+  inner_join(
+    obs_vicuna_ind %>%
+      dplyr::select(
+        to_camera = deploymentID,
+        to_time = eventStart,
+        to_group = count),
+    by = character()) %>%
+  filter(
+    from_camera != to_camera,
+    to_time > from_time) %>%
+  mutate(
+    time_diff_hours = as.numeric(
+      difftime(to_time, from_time, units = "hours"))
+  )
 
+# Filter to a set difference in time between pairwise camera observations (6 hours?)
+# and select only observations where group size is the same, and not = 1
 
+candidate_movements_sing <- candidate_movements_sing %>%
+  filter(time_diff_hours <= 3) %>%
+  filter(from_group == to_group)
 
+# Join camera names 
+candidate_mov_all_sing <- candidate_movements_sing %>%
+  left_join(
+    deploy_vicuna %>% 
+      dplyr::select(deploymentID, locationName, latitude, longitude) %>%
+      rename(locationName_from = locationName, lat_from = latitude, lon_from = longitude),
+    by = c("from_camera" = "deploymentID")
+  ) %>%
+  left_join(
+    deploy_vicuna %>% 
+      dplyr::select(deploymentID, locationName, latitude, longitude) %>%
+      rename(locationName_to = locationName, lat_to = latitude, lon_to = longitude),
+    by = c("to_camera" = "deploymentID")
+  )
 
+# write to csv to look at agouti images 
+write_csv(candidate_mov_all, "candidiate_mov_all_3hrs.csv")
 
+library(ggrepel)
+
+# unique points for labeling (combine from + to into one set of unique locations)
+unique_points_sing <- bind_rows(
+  candidate_mov_all_sing %>% dplyr::select(lon = lon_from, lat = lat_from, locationName = locationName_from),
+  candidate_mov_all_sing %>% dplyr::select(lon = lon_to, lat = lat_to, locationName = locationName_to)
+) %>% distinct()
+
+ggplot() +
+  geom_segment(
+    data = candidate_mov_all_sing,
+    aes(x = lon_from, y = lat_from, xend = lon_to, yend = lat_to, color = from_group),
+    arrow = arrow(length = unit(0.2, "cm")), alpha = 0.6) +
+  scale_color_viridis_c(name = "Group size") +
+  geom_point(data = unique_points, aes(x = lon, y = lat), color = "black", size = 2) +
+  geom_text_repel(data = unique_points, aes(x = lon, y = lat, label = locationName),
+                  size = 3, max.overlaps = Inf) +
+  coord_fixed() +
+  theme_minimal() +
+  labs(title = "3 hour (with singles)",
+       x = "Longitude", y = "Latitude")
 
 
 
