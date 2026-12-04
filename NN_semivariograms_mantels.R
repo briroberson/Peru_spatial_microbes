@@ -490,18 +490,18 @@ plot_spherical <- function(data, fit, dataset, trt, y_limits, plot_title) {
   # Set colors based on treatment
   colors <- if (trt == "lats") {
     c(
-      points = "#5C53A5",
-      curve = "#FAC484",
+      points = "#9C6EB0",
+      curve = "#F7A7A0",
       nugget = "#EB7F86",
       sill = "#CE6693",
       range = "#A059A0"
     )
   } else {
     c(
-      points = "#287C8E",
-      curve = "#B5D99C",
-      nugget = "#E69F00",
-      sill = "#D55E00",
+      points = "#4DD7CE",
+      curve = "#9ACD32",
+      nugget = "#4ACD66",
+      sill = "#287C8E",
       range = "#56B4E9"
     )
   }
@@ -646,7 +646,7 @@ wrap_plots(
   ncol = 2
 )
 
-
+# export 1400 x 1200
 
 
 

@@ -199,6 +199,11 @@ m_wet_rich_topo_16s <-
 summary(m_wet_rich_topo_16s)
 Anova(m_wet_rich_topo_16s)
 
+# flow connection 
+m_wet_rich_topo_16sF <- lmer(Observed ~ flow_con + (1 | latrine_trt_month) + (1 | latrine),
+                             data = metadata_wet_topo_16s)
+summary(m_wet_rich_topo_16sF)
+Anova(m_wet_rich_topo_16sF)
 
 m_wet_rich_topo_18s <- 
   lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine),
@@ -420,6 +425,7 @@ topo_plot <- (p1 | p2) / (p3 | p4) +
   )
 
 topo_plot
+
 
 
 # Model evaluation 18s wet season --------------------------------------------------------
@@ -974,5 +980,117 @@ topo_plot
 
 
 
+# flow  -------------------------------------------------------------------
+m_wet_rich_topo_16sF <- lmer(Observed ~ flow_con + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s)
+summary(m_wet_rich_topo_16sF)
 
+m_wet_rich_topo_18sF <- lmer(Observed ~ flow_con + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s)
+summary(m_wet_rich_topo_18sF)
+Anova(m_wet_rich_topo_18sF)
+
+
+m_dry_rich_topo_16sF <- lmer(Observed ~ treatment * flow_con + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s)
+summary(m_dry_rich_topo_16sF)
+Anova(m_dry_rich_topo_16sF) 
+
+m_dry_rich_topo_18sF <- lmer(Observed ~ treatment * flow_con + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s)
+summary(m_dry_rich_topo_18sF)
+Anova(m_dry_rich_topo_18sF)
+
+# Flow connection: 
+ggplot(metadata_wet_topo_16s, aes(x=flow_con, y=Observed, color=treatment))+
+  geom_jitter(wifth = 0.3)+
+  geom_boxplot() + 
+  labs(x = "Flow connection", y = "Prokaryote richness", color = "Substrate type", title = "16S Wet Season")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
+
+# Flow connection: 
+ggplot(metadata_wet_topo_18s, aes(x=flow_con, y=Observed, color=treatment))+
+  geom_jitter(width = 0.3)+
+  geom_boxplot() + 
+  labs(x = "Flow connection", y = "Eukaryote richness", color = "Substrate type", title = "18S Wet Season")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
+# Flow connection: 
+ggplot(metadata_RGMD_topo_18s, aes(x=flow_con, y=Observed, color=treatment))+
+  geom_jitter(width = 0.3)+
+  geom_boxplot() + 
+  labs(x = "Flow connection", y = "Eukaryote richness", color = "Substrate type", title = "18S Dry Season")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
+# Flow connection: 
+ggplot(metadata_RGMD_topo_16s, aes(x=flow_con, y=Observed, color=treatment))+
+  geom_jitter(width = 0.3)+
+  geom_boxplot() + 
+  labs(x = "Flow connection", y = "Prokaryote richness", color = "Substrate type", title = "16S Dry Season")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
 

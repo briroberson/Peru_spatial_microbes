@@ -8,6 +8,7 @@ library(tidyverse)
 library(dplyr)
 library(sp)
 library(patchwork)
+library(ade4)
 
 
 #theme for plots
@@ -672,17 +673,15 @@ semivario_W18sC + semivario_W18sL
 
 
 
-#Mantel test for correlation between pairwise distance and wuf distance matrices 
-
-library(ade4)
+# Mantel test for correlation between pairwise distance and wuf distance matrices 
 
 #Convert to dist object for ade4
-geodist_W_16s_cont <- as.dist(geosW_16s_cont)
-wufdist_W_16s_cont <- as.dist(uw_mat_wet_16s_cont)
+geodist_W_16s_lats <- as.dist(geosW_16s_cont)
+wufdist_W_16s_lats <- as.dist(uw_mat_wet_16s_cont)
 #Wet season 
 mantel_W_16s_cont <- mantel.randtest(geodist_W_16s_cont, wufdist_W_16s_cont, nrepet = 1000)
-mantel_W_16s_lats
-plot(mantel_W_16s_lats)
+mantel_W_16s_cont
+plot(mantel_W_16s_cont)
 
 #Would need to extract range from spherical model estimate, then extract unique pairwise distances from matrices: 
 stopifnot(
