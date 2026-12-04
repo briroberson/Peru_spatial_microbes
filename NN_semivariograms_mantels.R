@@ -478,6 +478,109 @@ plot_spherical <- function(data, fit, dataset, trt, y_limits) {
     theme
 }
 
+
+
+
+plot_spherical <- function(data, fit, dataset, trt, y_limits, plot_title) {
+  
+  nugget <- fit$par["nugget.nugget"]
+  sill <- fit$par["sill.sill"]
+  range <- fit$par["range"]
+  
+  # Set colors based on treatment
+  colors <- if (trt == "lats") {
+    c(
+      points = "#5C53A5",
+      curve = "#FAC484",
+      nugget = "#EB7F86",
+      sill = "#CE6693",
+      range = "#A059A0"
+    )
+  } else {
+    c(
+      points = "#287C8E",
+      curve = "#B5D99C",
+      nugget = "#E69F00",
+      sill = "#D55E00",
+      range = "#56B4E9"
+    )
+  }
+  
+  curve_data <- data.frame(
+    geographic_distance = seq(
+      min(data$geographic_distance),
+      max(data$geographic_distance),
+      length.out = 200
+    )
+  )
+  
+  curve_data$unifrac <- spherical_model(
+    curve_data$geographic_distance,
+    nugget = nugget,
+    sill = sill,
+    range = range
+  )
+  
+  ggplot(data, aes(x = geographic_distance, y = unifrac)) +
+    geom_point(alpha = 0.8, size = 2, color = colors["points"]) +
+    geom_line(
+      data = curve_data,
+      aes(x = geographic_distance, y = unifrac),
+      color = colors["curve"],
+      linewidth = 3
+    ) +
+    geom_hline(yintercept = nugget, linetype = "dashed",
+               color = colors["nugget"], linewidth = 1.25) +
+    geom_hline(yintercept = nugget + sill, linetype = "dashed",
+               color = colors["sill"], linewidth = 1.25) +
+    geom_vline(xintercept = range, linetype = "dashed",
+               color = colors["range"], linewidth = 1.25) +
+    annotate(
+      "text",
+      x = range,
+      y = max(data$unifrac),
+      label = paste0("Range = ", round(range, 1), " m"),
+      color = colors["range"],
+      angle = 90,
+      vjust = -1,
+      hjust = 1,
+      size = 5,
+      fontface = "bold"
+    ) +
+    annotate(
+      "text",
+      x = max(data$geographic_distance) * 0.7,
+      y = nugget,
+      label = paste0("Nugget = ", round(nugget, 3)),
+      color = colors["nugget"],
+      vjust = -1,
+      size = 5,
+      fontface = "bold"
+    ) +
+    annotate(
+      "text",
+      x = max(data$geographic_distance) * 0.7,
+      y = nugget + sill,
+      label = paste0("Sill = ", round(nugget + sill, 3)),
+      color = colors["sill"],
+      vjust = -1,
+      size = 5,
+      fontface = "bold"
+    ) +
+    labs(
+      x = "Distance between samples (m)",
+      y = "Weighted UniFrac dissimilarity",
+      title = plot_title
+    ) +
+    coord_cartesian(ylim = y_limits) +
+    theme_bw() +
+    theme
+}
+
+
+
+
+
 vario_plots_fitted <- vario_data_list %>%
   imap(function(data_by_trt, dataset) {
     
@@ -490,15 +593,28 @@ vario_plots_fitted <- vario_data_list %>%
     data_by_trt %>%
       imap(function(data, trt) {
         
+        plot_title <- paste(
+          switch(dataset,
+                 W16s = "Wet 16S",
+                 W18s = "Wet 18S",
+                 D16s = "Dry 16S",
+                 D18s = "Dry 18S"),
+          switch(trt,
+                 lats = "Latrines",
+                 cont = "References")
+        )
+        
         plot_spherical(
           data = data,
           fit = vario_fits[[dataset]][[trt]],
           dataset = dataset,
           trt = trt,
-          y_limits = y_lim
+          y_limits = y_lim,
+          plot_title = plot_title
         )
       })
   })
+
 
 # view the plots 
 vario_plots_fitted$W16s$lats

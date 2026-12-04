@@ -672,33 +672,6 @@ semivario_W18sC + semivario_W18sL
 
 
 
-
-
-
-
-
-
-
-
-
-
-#Linear models between nearest neighbors 
-
-
-#Richness
-NN_rich_W_16s <- lmer(Observed ~ nearest_distance_m * treatment + (1|latrine), data = loc_metaW_16s)
-summary(NN_rich_W_16s)
-Anova(NN_rich_W_16s, type='III')
-qqnorm(residuals(NN_rich_W_16s))
-
-
-
-NN_rich_W_18s <- lmer(Observed ~ nearest_distance_m * treatment + (1|latrine), data = loc_metaW_18s)
-summary(NN_rich_W_18s)
-Anova(NN_rich_W_18s, type='III')
-qqnorm(residuals(NN_rich_W_18s))
-
-
 #Mantel test for correlation between pairwise distance and wuf distance matrices 
 
 library(ade4)

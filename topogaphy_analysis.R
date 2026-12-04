@@ -20,7 +20,7 @@ theme<-theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"),
              plot.margin = unit(c(0.1,0.1,0,0.1),"cm") ,
              strip.text = element_text(face = "bold", size = 16))
 
-# setup -------------------------------------------------------------------
+# setup 2 -------------------------------------------------------------------
 
 # read in and process topo data 
 
@@ -46,6 +46,15 @@ topo_15m <-
     solar_15 = solar_insolance
   ) %>%
   dplyr::select(-'...1')
+
+# create binary flow connection variable 
+topo_15m <- 
+  topo_15m %>%
+  group_by(flow_id) %>%
+  mutate(flow_con = as.integer(n() > 1)) %>%
+  ungroup()
+
+topo_15m$flow_con <- as.factor(topo_15m$flow_con)
 
 # for 20m: (not currently in repository) 
 topo_20m <- 
@@ -239,6 +248,7 @@ tm16s_2 <- lmer(Observed ~ treatment + (1 | latrine_trt_month) + (1 | latrine), 
 tm16s_3 <- lmer(Observed ~ slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 tm16s_4 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 tm16s_5 <- lmer(Observed ~ solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_21 <- lmer(Observed ~ flow_con + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
 # additive treatment + predictor models: 
 tm16s_6 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
