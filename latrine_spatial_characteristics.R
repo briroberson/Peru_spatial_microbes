@@ -4,6 +4,7 @@
 # setup -------------------------------------------------------------------
 
 library(sf)
+library(terra)
 library(tidyverse)
 library(tmap)
 library(spatstat)
@@ -69,7 +70,6 @@ lat_distances %>%
     median_distance = median(nearest_distance)
   )
 
-
 # latrine topographic context ---------------------------------------------
 
 # functions to calculate confidence intervals 
@@ -88,7 +88,14 @@ ci_upper <- function(x) {
     qt(0.975, df = n - 1) * sd(x, na.rm = TRUE) / sqrt(n)
 }
 
-# summarize topo variables 
+# for flow
+flow_test <- binom.test(
+  sum(!is.na(lat_topo$flow_id)),
+  nrow(lat_topo),
+  conf.level = 0.95
+)
+
+# summarize topo variables, with binomial confidence interval for flow  
 
 lat_topo_summary <- lat_topo %>%
   summarize(
@@ -101,7 +108,11 @@ lat_topo_summary <- lat_topo %>%
         upper = ci_upper
       )
     ),
-    prop_flow = mean(!is.na(flow_id))
+    n_latrines = n(),
+    n_flow = sum(!is.na(flow_id)),
+    prop_flow = n_flow / n_latrines,
+    flow_lower = flow_test$conf.int[1],
+    flow_upper = flow_test$conf.int[2]
   )
 
 write.csv(lat_topo_summary, "latrine_topo_summary.csv")
@@ -123,4 +134,41 @@ latrine_ppp <- ppp(x = latrine_coords[,1],
 summary(latrine_ppp)
 class(latrine_ppp) #should be planar point pattern (ppp) object
 
+###K-function: evaluation of clustering or dispersion at different spatial scales
+
+#monte-carlo envelopes w/ 99 simulations
+set.seed(4)
+envelope_latrine <- envelope(latrine_ppp, Kest, nsim = 999)
+plot(envelope_latrine)
+#-> simulated K differs sig from observed & is greater, so points are clustered
+#-> because k increases linearly with distance (r) points are clustered at multiple scales
+
+
+
+# distance to glacier -----------------------------------------------------
+
+# read in Tang glacial lines 
+glaciers <- rast("Glacier_Melting_1985_2024.tif") %>%
+  project(
+    "EPSG:32719"
+  )
+plot(glaciers)
+
+# most recent extent: 
+glacier_2023 <- ifel(glaciers == 2023, 1, NA)
+plot(glacier_2023)
+
+#convert to polygon
+glacier_2023_poly <- 
+  st_as_sf(
+    as.polygons(
+  glacier_2023,
+  aggregate = TRUE,
+  na.rm = TRUE
+)
+)
+
+glacier_2023_poly %>%
+  tm_shape() + 
+  tm_polygons()
 
