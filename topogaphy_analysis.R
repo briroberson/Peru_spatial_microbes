@@ -43,7 +43,8 @@ topo_15m <-
     latrine = LATRINEID,
     slope_15 = slope,
     cos_aspect_15 = cos_aspect,
-    solar_15 = solar_insolance
+    solar_15 = solar_insolance,
+    tpi = dsm_in_buffers_tpi20
   ) %>%
   dplyr::select(-'...1')
 
@@ -157,7 +158,8 @@ metadata_wet_topo_16s <-
     slope_15_z = as.numeric(scale(slope_15)),
     cos_aspect_15_z = as.numeric(scale(cos_aspect_15)),
     sin_aspect_15_z = as.numeric(scale(sn_aspect)),
-    solar_15_z = as.numeric(scale(solar_15))
+    solar_15_z = as.numeric(scale(solar_15)), 
+    tpi_z = as.numeric(scale(tpi))
   ) %>%
   filter(soilAge != "lia")
   
@@ -168,7 +170,8 @@ metadata_wet_topo_18s <-
     slope_15_z = as.numeric(scale(slope_15)),
     cos_aspect_15_z = as.numeric(scale(cos_aspect_15)),
     sin_aspect_15_z = as.numeric(scale(sn_aspect)),
-    solar_15_z = as.numeric(scale(solar_15))
+    solar_15_z = as.numeric(scale(solar_15)), 
+    tpi_z = as.numeric(scale(tpi))
   ) %>%
   filter(soilAge != "lia")
 
@@ -178,7 +181,8 @@ metadata_RGMD_topo_16s <-
     slope_15_z = as.numeric(scale(slope_15)),
     cos_aspect_15_z = as.numeric(scale(cos_aspect_15)),
     sin_aspect_15_z = as.numeric(scale(sn_aspect)),
-    solar_15_z = as.numeric(scale(solar_15))
+    solar_15_z = as.numeric(scale(solar_15)), 
+    tpi_z = as.numeric(scale(tpi))
   )
 metadata_RGMD_topo_18s <- 
   metadata_RGMD_topo_18s %>%
@@ -186,7 +190,8 @@ metadata_RGMD_topo_18s <-
     slope_15_z = as.numeric(scale(slope_15)),
     cos_aspect_15_z = as.numeric(scale(cos_aspect_15)),
     sin_aspect_15_z = as.numeric(scale(sn_aspect)),
-    solar_15_z = as.numeric(scale(solar_15))
+    solar_15_z = as.numeric(scale(solar_15)), 
+    tpi_z = as.numeric(scale(tpi))
   )
 
 
@@ -241,6 +246,19 @@ summary(m_dry_rich_topo_18s)
 Anova(m_dry_rich_topo_18s)
 
 
+# evaluate correlation ----------------------------------------------------
+topo_cor <- metadata_wet_topo_16s %>%
+  dplyr::select(
+    slope_15_z,
+    cos_aspect_15_z,
+    sin_aspect_15_z,
+    solar_15_z,
+    tpi_z
+  ) %>%
+  cor(use = "complete.obs")
+
+round(topo_cor, 2)
+
 
 
 # Model evaluation 16s wet season --------------------------------------------------------
@@ -253,32 +271,42 @@ tm16s_2 <- lmer(Observed ~ treatment + (1 | latrine_trt_month) + (1 | latrine), 
 tm16s_3 <- lmer(Observed ~ slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 tm16s_4 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 tm16s_5 <- lmer(Observed ~ solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_21 <- lmer(Observed ~ flow_con + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_6 <- lmer(Observed ~ tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
 # additive treatment + predictor models: 
-tm16s_6 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_7 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_8 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_7 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_8 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_9 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_10 <- lmer(Observed ~ treatment + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
 # multiple topo predictors without treatment: 
-tm16s_9 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_10 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_11 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_12 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_11 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_12 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_13 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_14 <- lmer(Observed ~ slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_15 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_16 <- lmer(Observed ~ solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_17 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_18 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
 # multiple topo predictors with treatment: 
-tm16s_13 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_14 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_15 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_16 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_19 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_20 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_21 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_22 <- lmer(Observed ~ treatment + slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_23 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_24 <- lmer(Observed ~ treatment + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_25 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_26 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
-# treatment * topo interactions 
-tm16s_17 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_18 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
-tm16s_19 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+# treatment * topo interactions: 
+tm16s_27 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_28 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_29 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+tm16s_30 <- lmer(Observed ~ treatment * tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
-# all interaction: 
-tm16s_20 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
+# all interactions: 
+tm16s_31 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_16s, REML = FALSE)
 
 tm_16s_all <- list(
   tm16s_1 = tm16s_1,
@@ -300,20 +328,31 @@ tm_16s_all <- list(
   tm16s_17 = tm16s_17,
   tm16s_18 = tm16s_18,
   tm16s_19 = tm16s_19,
-  tm16s_20 = tm16s_20
+  tm16s_20 = tm16s_20,
+  tm16s_21 = tm16s_21,
+  tm16s_22 = tm16s_22,
+  tm16s_23 = tm16s_23,
+  tm16s_24 = tm16s_24,
+  tm16s_25 = tm16s_25,
+  tm16s_26 = tm16s_26,
+  tm16s_27 = tm16s_27,
+  tm16s_28 = tm16s_28,
+  tm16s_29 = tm16s_29,
+  tm16s_30 = tm16s_30,
+  tm16s_31 = tm16s_31
 )
 
 # AICc model comparison
 aictab(cand.set = tm_16s_all, sort = TRUE)
 
 # model with treament * aspect interaction best, evaluate significance of these predictors: 
-anova(tm16s_2, tm16s_7) # aspect improves fit
-anova(tm16s_7, tm16s_18) # interaction improves fit 
+anova(tm16s_2, tm16s_8) # aspect improves fit
+anova(tm16s_8, tm16s_28) # interaction improves fit 
 anova(tm16s_1, tm16s_4) # aspect alone improves fit
 
 # best model: 
-summary(tm16s_18)
-Anova(tm16s_18)
+summary(tm16s_28)
+Anova(tm16s_28)
 
 # dataviz: 
 
@@ -416,16 +455,39 @@ p4 <- ggplot(metadata_wet_topo_16s, aes(x=solar_15, y=Observed, color=treatment)
         legend.justification = c(1, 1),
         legend.background = element_rect(fill = "white", colour = "black"))
 
+p5 <- ggplot(metadata_wet_topo_16s, aes(x=tpi, y=Observed, color=treatment))+
+  geom_point()+
+  geom_smooth(method='lm')+
+  labs(x = "TPI", y = "Prokaryote richness", color = "Substrate type")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
 
 # Combine plots
-topo_plot <- (p1 | p2) / (p3 | p4) +
+topo_plot <- p1 + p2 + p3 + p4 + p5 + 
   plot_annotation(
     title = "16S Wet Season",
     theme = theme(plot.title = element_text(size = 20, face = "bold", hjust = 0.5))
   )
 
 topo_plot
-
+# 1800 x 1200
 
 
 # Model evaluation 18s wet season --------------------------------------------------------
@@ -438,31 +500,42 @@ tm18s_2 <- lmer(Observed ~ treatment + (1 | latrine_trt_month) + (1 | latrine), 
 tm18s_3 <- lmer(Observed ~ slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 tm18s_4 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 tm18s_5 <- lmer(Observed ~ solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_6 <- lmer(Observed ~ tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 
 # additive treatment + predictor models: 
-tm18s_6 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_7 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_8 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_7 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_8 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_9 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_10 <- lmer(Observed ~ treatment + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 
 # multiple topo predictors without treatment: 
-tm18s_9 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_10 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_11 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_12 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_11 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_12 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_13 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_14 <- lmer(Observed ~ slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_15 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_16 <- lmer(Observed ~ solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_17 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_18 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 
 # multiple topo predictors with treatment: 
-tm18s_13 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_14 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_15 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_16 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_19 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_20 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_21 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_22 <- lmer(Observed ~ treatment + slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_23 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_24 <- lmer(Observed ~ treatment + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_25 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_26 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 
-# treatment * topo interactions 
-tm18s_17 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_18 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
-tm18s_19 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+# treatment * topo interactions: 
+tm18s_27 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_28 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_29 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+tm18s_30 <- lmer(Observed ~ treatment * tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 
-# all interaction: 
-tm18s_20 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
+# all interactions: 
+tm18s_31 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_wet_topo_18s, REML = FALSE)
 
 tm_18s_all <- list(
   tm18s_1 = tm18s_1,
@@ -484,7 +557,18 @@ tm_18s_all <- list(
   tm18s_17 = tm18s_17,
   tm18s_18 = tm18s_18,
   tm18s_19 = tm18s_19,
-  tm18s_20 = tm18s_20
+  tm18s_20 = tm18s_20,
+  tm18s_21 = tm18s_21,
+  tm18s_22 = tm18s_22,
+  tm18s_23 = tm18s_23,
+  tm18s_24 = tm18s_24,
+  tm18s_25 = tm18s_25,
+  tm18s_26 = tm18s_26,
+  tm18s_27 = tm18s_27,
+  tm18s_28 = tm18s_28,
+  tm18s_29 = tm18s_29,
+  tm18s_30 = tm18s_30,
+  tm18s_31 = tm18s_31
 )
 
 # AICc model comparison
@@ -492,13 +576,13 @@ aictab(cand.set = tm_18s_all, sort = TRUE)
 
 
 # model with treament * aspect interaction best, evaluate significance of these predictors: 
-anova(tm18s_2, tm18s_7) # aspect improves fit
-anova(tm18s_7, tm18s_18) # interaction improves fit 
+anova(tm18s_2, tm18s_8) # aspect improves fit
+anova(tm18s_8, tm18s_28) # interaction improves fit 
 anova(tm18s_1, tm18s_4) # aspect alone improves fit
 
 # best model: 
-summary(tm18s_18)
-Anova(tm18s_18)
+summary(tm18s_28)
+Anova(tm18s_28)
 
 # dataviz: 
 
@@ -602,8 +686,32 @@ p4 <- ggplot(metadata_wet_topo_18s, aes(x=solar_15, y=Observed, color=treatment)
         legend.background = element_rect(fill = "white", colour = "black"))
 
 
+p5 <- ggplot(metadata_wet_topo_18s, aes(x=tpi, y=Observed, color=treatment))+
+  geom_point()+
+  geom_smooth(method='lm')+
+  labs(x = "TPI", y = "Eukaryote richness", color = "Substrate type")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
+
 # Combine plots
-topo_plot <- (p1 | p2) / (p3 | p4) +
+topo_plot <- p1 + p2 + p3 + p4 + p5 + 
   plot_annotation(
     title = "18S Wet Season",
     theme = theme(plot.title = element_text(size = 20, face = "bold", hjust = 0.5))
@@ -622,31 +730,42 @@ Dtm16s_2 <- lmer(Observed ~ treatment + (1 | latrine_trt_month) + (1 | latrine),
 Dtm16s_3 <- lmer(Observed ~ slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 Dtm16s_4 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 Dtm16s_5 <- lmer(Observed ~ solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_6 <- lmer(Observed ~ tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 
 # additive treatment + predictor models: 
-Dtm16s_6 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_7 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_8 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_7 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_8 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_9 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_10 <- lmer(Observed ~ treatment + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 
 # multiple topo predictors without treatment: 
-Dtm16s_9 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_10 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_11 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_12 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_11 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_12 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_13 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_14 <- lmer(Observed ~ slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_15 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_16 <- lmer(Observed ~ solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_17 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_18 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 
 # multiple topo predictors with treatment: 
-Dtm16s_13 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_14 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_15 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_16 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_19 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_20 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_21 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_22 <- lmer(Observed ~ treatment + slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_23 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_24 <- lmer(Observed ~ treatment + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_25 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_26 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 
-# treatment * topo interactions 
-Dtm16s_17 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_18 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
-Dtm16s_19 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+# treatment * topo interactions: 
+Dtm16s_27 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_28 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_29 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+Dtm16s_30 <- lmer(Observed ~ treatment * tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 
-# all interaction: 
-Dtm16s_20 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
+# all interactions: 
+Dtm16s_31 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_16s, REML = FALSE)
 
 Dtm_16s_all <- list(
   Dtm16s_1 = Dtm16s_1,
@@ -668,7 +787,18 @@ Dtm_16s_all <- list(
   Dtm16s_17 = Dtm16s_17,
   Dtm16s_18 = Dtm16s_18,
   Dtm16s_19 = Dtm16s_19,
-  Dtm16s_20 = Dtm16s_20
+  Dtm16s_20 = Dtm16s_20,
+  Dtm16s_21 = Dtm16s_21,
+  Dtm16s_22 = Dtm16s_22,
+  Dtm16s_23 = Dtm16s_23,
+  Dtm16s_24 = Dtm16s_24,
+  Dtm16s_25 = Dtm16s_25,
+  Dtm16s_26 = Dtm16s_26,
+  Dtm16s_27 = Dtm16s_27,
+  Dtm16s_28 = Dtm16s_28,
+  Dtm16s_29 = Dtm16s_29,
+  Dtm16s_30 = Dtm16s_30,
+  Dtm16s_31 = Dtm16s_31
 )
 
 # AICc model comparison
@@ -785,14 +915,39 @@ p4 <- ggplot(metadata_RGMD_topo_16s, aes(x=solar_15, y=Observed, color=treatment
         legend.background = element_rect(fill = "white", colour = "black"))
 
 
+p5 <- ggplot(metadata_RGMD_topo_16s, aes(x=tpi, y=Observed, color=treatment))+
+  geom_point()+
+  geom_smooth(method='lm')+
+  labs(x = "TPI", y = "Prokaryote richness", color = "Substrate type")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
+
 # Combine plots
-topo_plot <- (p1 | p2) / (p3 | p4) +
+topo_plot <- p1 + p2 + p3 + p4 + p5 + 
   plot_annotation(
     title = "16S Dry Season",
     theme = theme(plot.title = element_text(size = 20, face = "bold", hjust = 0.5))
   )
 
 topo_plot
+
 
 
 # Model evaluation 18s wet season --------------------------------------------------------
@@ -805,31 +960,42 @@ Dtm18s_2 <- lmer(Observed ~ treatment + (1 | latrine_trt_month) + (1 | latrine),
 Dtm18s_3 <- lmer(Observed ~ slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 Dtm18s_4 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 Dtm18s_5 <- lmer(Observed ~ solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_6 <- lmer(Observed ~ tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 
 # additive treatment + predictor models: 
-Dtm18s_6 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_7 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_8 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_7 <- lmer(Observed ~ treatment + slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_8 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_9 <- lmer(Observed ~ treatment + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_10 <- lmer(Observed ~ treatment + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 
 # multiple topo predictors without treatment: 
-Dtm18s_9 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_10 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_11 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_12 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_11 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_12 <- lmer(Observed ~ slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_13 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_14 <- lmer(Observed ~ slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_15 <- lmer(Observed ~ cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_16 <- lmer(Observed ~ solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_17 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_18 <- lmer(Observed ~ slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 
 # multiple topo predictors with treatment: 
-Dtm18s_13 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_14 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_15 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_16 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_19 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_20 <- lmer(Observed ~ treatment + slope_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_21 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_22 <- lmer(Observed ~ treatment + slope_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_23 <- lmer(Observed ~ treatment + cos_aspect_15_z + sin_aspect_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_24 <- lmer(Observed ~ treatment + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_25 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_26 <- lmer(Observed ~ treatment + slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 
-# treatment * topo interactions 
-Dtm18s_17 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_18 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
-Dtm18s_19 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+# treatment * topo interactions: 
+Dtm18s_27 <- lmer(Observed ~ treatment * slope_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_28 <- lmer(Observed ~ treatment * (cos_aspect_15_z + sin_aspect_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_29 <- lmer(Observed ~ treatment * solar_15_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+Dtm18s_30 <- lmer(Observed ~ treatment * tpi_z + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 
-# all interaction: 
-Dtm18s_20 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
+# all interactions: 
+Dtm18s_31 <- lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + sin_aspect_15_z + solar_15_z + tpi_z) + (1 | latrine_trt_month) + (1 | latrine), data = metadata_RGMD_topo_18s, REML = FALSE)
 
 Dtm_18s_all <- list(
   Dtm18s_1 = Dtm18s_1,
@@ -851,21 +1017,27 @@ Dtm_18s_all <- list(
   Dtm18s_17 = Dtm18s_17,
   Dtm18s_18 = Dtm18s_18,
   Dtm18s_19 = Dtm18s_19,
-  Dtm18s_20 = Dtm18s_20
+  Dtm18s_20 = Dtm18s_20,
+  Dtm18s_21 = Dtm18s_21,
+  Dtm18s_22 = Dtm18s_22,
+  Dtm18s_23 = Dtm18s_23,
+  Dtm18s_24 = Dtm18s_24,
+  Dtm18s_25 = Dtm18s_25,
+  Dtm18s_26 = Dtm18s_26,
+  Dtm18s_27 = Dtm18s_27,
+  Dtm18s_28 = Dtm18s_28,
+  Dtm18s_29 = Dtm18s_29,
+  Dtm18s_30 = Dtm18s_30,
+  Dtm18s_31 = Dtm18s_31
 )
 
 # AICc model comparison
 aictab(cand.set = Dtm_18s_all, sort = TRUE)
 
 
-# model with treament * aspect interaction best, evaluate significance of these predictors: 
-anova(Dtm18s_2, Dtm18s_7) # aspect improves fit
-anova(Dtm18s_7, Dtm18s_18) # interaction improves fit 
-anova(Dtm18s_1, Dtm18s_4) # aspect alone improves fit
-
 # best model: 
-summary(Dtm18s_18)
-Anova(Dtm18s_18)
+summary(Dtm18s_30)
+Anova(Dtm18s_30)
 
 # dataviz: 
 
@@ -968,9 +1140,32 @@ p4 <- ggplot(metadata_RGMD_topo_18s, aes(x=solar_15, y=Observed, color=treatment
         legend.justification = c(1, 1),
         legend.background = element_rect(fill = "white", colour = "black"))
 
+p5 <- ggplot(metadata_RGMD_topo_18s, aes(x=tpi, y=Observed, color=treatment))+
+  geom_point()+
+  geom_smooth(method='lm')+
+  labs(x = "TPI", y = "Eukaryote richness", color = "Substrate type")+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = c(0.98, 0.98),
+        legend.justification = c(1, 1),
+        legend.background = element_rect(fill = "white", colour = "black"))
+
 
 # Combine plots
-topo_plot <- (p1 | p2) / (p3 | p4) +
+topo_plot <- p1 + p2 + p3 + p4 + p5 +
   plot_annotation(
     title = "18S Dry Season",
     theme = theme(plot.title = element_text(size = 20, face = "bold", hjust = 0.5))
