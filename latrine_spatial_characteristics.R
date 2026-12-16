@@ -100,7 +100,7 @@ flow_test <- binom.test(
 lat_topo_summary <- lat_topo %>%
   summarize(
     across(
-      c(slope, sn_aspect, cos_aspect, solar_insolance),
+      c(slope, sn_aspect, cos_aspect, solar_insolance, dsm_in_buffers_tpi20),
       list(
         mean = ~mean(.x, na.rm = TRUE),
         se = ~sd(.x, na.rm = TRUE) / sqrt(sum(!is.na(.x))),
