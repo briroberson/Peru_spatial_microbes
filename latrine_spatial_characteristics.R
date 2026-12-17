@@ -11,6 +11,21 @@ library(tidyverse)
 library(tmap)
 library(spatstat)
 library(spatstat.geom)
+library(ggspatial)
+library(mapedit)
+library(basemaps)
+library(stars)
+library(raster)
+library(grid)
+library(gridExtra)
+library(metR)
+library(rnaturalearth)
+library(cowplot)
+library(ggspatial)
+library(geodata)
+library(prettymapr)
+library(maptiles)
+
 
 # theme for plots
 theme <- theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"),
@@ -30,6 +45,9 @@ lat_pts <- st_read(
   "latrinepoints_nodup_102925.shp"
 ) %>%
   st_transform(crs = 32719)
+
+# read in dsm coverage
+dsm <- rast("dsm_1m_export.tif")
 
 # read in topographic info and add original aspect
 lat_topo <- read_csv(
@@ -329,30 +347,80 @@ plot(envelope_latrine)
 
 
 
-# distance to glacier -----------------------------------------------------
+# coverage map -----------------------------------------------------
 
-# read in Tang glacial lines 
-glaciers <- rast("Glacier_Melting_1985_2024.tif") %>%
-  project(
-    "EPSG:32719"
-  )
-plot(glaciers)
+# get latrines used in topo analysis 
+topo_15m <- 
+  read_csv("latrine_topo_means_15m.csv")
 
-# most recent extent: 
-glacier_2023 <- ifel(glaciers == 2023, 1, NA)
-plot(glacier_2023)
+dsm_points <- lat_pts %>%
+  filter(Name %in% topo_15m$LATRINEID)
 
-#convert to polygon
-glacier_2023_poly <- 
-  st_as_sf(
-    as.polygons(
-  glacier_2023,
-  aggregate = TRUE,
-  na.rm = TRUE
-)
-)
+# latrines with microbe and topo data: 
+soil_ids <- topo_15m %>%
+  filter(str_starts(LATRINEID, "L23")) %>%
+  mutate(
+    latrine = str_replace(LATRINEID, "^L23\\s*", "L")
+  ) %>%
+  filter(latrine %in% metadata_wet_16s$latrine) %>%
+  distinct(LATRINEID, latrine)
 
-glacier_2023_poly %>%
-  tm_shape() + 
-  tm_polygons()
 
+soil_points <- lat_pts %>%
+  mutate(
+    latrine = str_remove(Name, "\\.$"),
+    latrine = str_replace(latrine, "^L23\\s*", "L")
+  ) %>%
+  filter(latrine %in% soil_ids$latrine)
+  
+
+#define bounding box for basemap 
+ext_prj <- readRDS("latrine_extent.rds")
+bbox <- st_bbox(ext_prj)
+
+#pull basemap (ESRI World Imagery)
+set_defaults(map_service = "esri", map_type = "world_imagery")
+basemap <- basemap_magick(ext_prj)
+
+#convert magick basemap raster
+basemap_raster <- as.raster(basemap)
+
+# plot with all points (pp analysis), dsm coverage points (topo summary)
+# and soil points (microbes analysis)
+
+ggplot() +
+  annotation_raster(
+    basemap_raster,
+    xmin = bbox["xmin"],
+    xmax = bbox["xmax"],
+    ymin = bbox["ymin"],
+    ymax = bbox["ymax"]
+  ) +
+  geom_sf(data = lat_pts, color = "white", size = 2) +
+  geom_sf(data = dsm_points, shape = 21, color = "#ffeb3b", fill = "#ffeb3b",
+          size = 2.5, stroke = 0.8) + 
+  geom_sf(data = soil_points, shape = 21, color = "#93B4F2", fill = "#93B4F2",
+          size = 2.5, stroke = 0.8) +
+  coord_sf(
+    xlim = c(bbox["xmin"], bbox["xmax"]),
+    ylim = c(bbox["ymin"], bbox["ymax"]),
+    expand = FALSE, label_graticule = "SW") +
+  annotation_scale(
+    location = "bl",      # bottom left
+    width_hint = 0.25, text_col = "white",
+    line_col = "black" , text_face = "bold") +
+  annotation_north_arrow(
+    location = "br",      # top right
+    which_north = "true",
+    style = north_arrow_orienteering(text_col = "white", line_col = "black", text_face = "bold")) +
+  labs(x = "Longitude", y = "Latitude") + 
+  theme_bw() +
+  theme(legend.position = "none", 
+        axis.title.y = element_text(face="bold", size = 14,  margin = margin(r = 15)), 
+        axis.title.x = element_text(face="bold", size = 14,  margin = margin(r = 15)),
+        axis.text.x = element_text(face = "bold", size = 10),
+        axis.text.y = element_text(face = "bold", size = 10),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm")) +
+  theme(plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.0001, 0.98),
+        legend.position = "none")
