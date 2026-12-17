@@ -307,6 +307,7 @@ lat_topo_plot <-
   )
 
 lat_topo_plot
+# 850 x 750
 
 # for SICB presentation: 
 
@@ -350,13 +351,74 @@ plot(envelope_latrine)
 # coverage map -----------------------------------------------------
 
 # get latrines used in topo analysis 
+
 topo_15m <- 
   read_csv("latrine_topo_means_15m.csv")
 
-dsm_points <- lat_pts %>%
-  filter(Name %in% topo_15m$LATRINEID)
+
+# because names are messed up 
+clean_id <- function(x) {
+  x %>%
+    str_squish() %>%
+    str_remove("\\.$") %>%
+    str_replace("^L23\\s+", "L") %>%
+    str_to_upper()
+}
+
+clean_id <- function(x) {
+  x %>%
+    str_to_upper() %>%
+    str_squish() %>%
+    str_remove("\\.$")
+}
+
+lat_pts <- lat_pts %>%
+  mutate(
+    latrine_clean = clean_id(Name),
+    latrine_clean = case_when(
+      latrine_clean == "L23 52?" ~ "L23 52",
+      latrine_clean == "L24 52B" ~ "L52B",
+      latrine_clean == "L23 20 ALPACA" ~ "L20",
+      latrine_clean == "L24 A" ~ "L24A",
+      latrine_clean == "L24 B" ~ "L24B",
+      latrine_clean == "L24 C" ~ "L24C",
+      latrine_clean == "L24 D" ~ "L24D",
+      latrine_clean == "L24 E" ~ "L24E",
+      latrine_clean == "L24 H" ~ "L24H",
+      TRUE ~ latrine_clean
+    )
+  ) %>%
+  mutate(
+    latrine_clean = case_when(
+      Name == "L111." ~ "L23 111",
+      Name == "L112." ~ "L23 112",
+      Name == "L113." ~ "L23 113",
+      Name == "L23 19 ALPACA" ~ "L19",
+      TRUE ~ latrine_clean
+    )
+  )
+
+latrine_pts_dig <- read_csv("latrine_points_digitized_dec25.csv") %>%
+  st_as_sf(
+    coords = c("POINT_X", "POINT_Y"),
+    crs = 32719,
+    remove = FALSE
+  ) %>%
+  mutate(latrine_clean = clean_id(LATRINEID))
+
+#points within dsm boundaries used for topo summary
+dsm_names <- lat_pts %>%
+  filter(latrine_clean %in% latrine_pts_dig$latrine_clean) %>%
+  pull(Name)
+
+dsm_points <- lat_pts_original %>%
+  filter(Name %in% dsm_names)
+
 
 # latrines with microbe and topo data: 
+topo_15m <- topo_15m %>%
+  mutate(latrine_clean = clean_id(LATRINEID))
+
 soil_ids <- topo_15m %>%
   filter(str_starts(LATRINEID, "L23")) %>%
   mutate(
@@ -373,13 +435,26 @@ soil_points <- lat_pts %>%
   ) %>%
   filter(latrine %in% soil_ids$latrine)
   
+# convert dsm to coverage polygons 
+
+dsm_coverage <- ifel(!is.na(dsm), 1, NA)
+
+# Convert coverage to polygons
+dsm_poly <- terra::as.polygons(
+  dsm_coverage,
+  aggregate = TRUE,
+  na.rm = TRUE
+) %>%
+  st_as_sf() %>%
+  st_transform(crs = st_crs(lat_pts))
+
 
 #define bounding box for basemap 
 ext_prj <- readRDS("latrine_extent.rds")
 bbox <- st_bbox(ext_prj)
 
 #pull basemap (ESRI World Imagery)
-set_defaults(map_service = "esri", map_type = "world_imagery")
+set_defaults(map_service = "osm", map_type = "topographic")
 basemap <- basemap_magick(ext_prj)
 
 #convert magick basemap raster
@@ -396,11 +471,18 @@ ggplot() +
     ymin = bbox["ymin"],
     ymax = bbox["ymax"]
   ) +
-  geom_sf(data = lat_pts, color = "white", size = 2) +
-  geom_sf(data = dsm_points, shape = 21, color = "#ffeb3b", fill = "#ffeb3b",
-          size = 2.5, stroke = 0.8) + 
-  geom_sf(data = soil_points, shape = 21, color = "#93B4F2", fill = "#93B4F2",
-          size = 2.5, stroke = 0.8) +
+  geom_sf(
+    data = dsm_poly,
+    fill = "#D8C49A",
+    color = "tan4",
+    alpha = 0.5,
+    linewidth = 0.2
+  ) +
+  geom_sf(data = lat_pts,color = "#009E73", fill = "#009E73", size = 2) +
+  geom_sf(data = dsm_points, shape = 21, color = "#0072B2", fill = "#0072B2",
+          size = 2, stroke = 0.8) + 
+  geom_sf(data = soil_points, shape = 21, color = "#CC79A7", fill = "#CC79A7",
+          size = 2, stroke = 0.8) +
   coord_sf(
     xlim = c(bbox["xmin"], bbox["xmax"]),
     ylim = c(bbox["ymin"], bbox["ymax"]),
