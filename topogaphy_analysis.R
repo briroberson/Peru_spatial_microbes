@@ -195,55 +195,6 @@ metadata_RGMD_topo_18s <-
   )
 
 
-# Wet season 
-
-m_wet_rich_topo_16s <-
-  lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine),
-       data = metadata_wet_topo_16s)
-
-summary(m_wet_rich_topo_16s)
-Anova(m_wet_rich_topo_16s)
-
-# flow connection 
-m_wet_rich_topo_16sF <- lmer(Observed ~ flow_con + (1 | latrine_trt_month) + (1 | latrine),
-                             data = metadata_wet_topo_16s)
-summary(m_wet_rich_topo_16sF)
-Anova(m_wet_rich_topo_16sF)
-
-m_wet_rich_topo_18s <- 
-  lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine),
-       data = metadata_wet_topo_18s)
-
-summary(m_wet_rich_topo_18s)
-Anova(m_wet_rich_topo_18s)
-
-m_wet_rich_topo_18s_2 <- 
-  lmer(Observed ~ treatment * (slope_20_z + cos_aspect_20_z + solar_20_z) + (1 | latrine_trt_month) + (1 | latrine),
-       data = metadata_wet_topo_18s)
-
-summary(m_wet_rich_topo_18s_2)
-Anova(m_wet_rich_topo_18s_2)
-
-#chronosequence model
-m_wet_rich_chrono<- lmer(Observed~treatment*class+(1|latrine_trt_month)+(1|latrine), data=metadata_wet)
-summary(m_wet_rich_chrono)
-Anova(m_wet_rich_chrono, type='III')
-
-# RGM Dry season
-
-m_dry_rich_topo_16s <-
-  lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine),
-       data = metadata_RGMD_topo_16s)
-
-summary(m_dry_rich_topo_16s)
-Anova(m_dry_rich_topo_16s)
-
-m_dry_rich_topo_18s <-
-  lmer(Observed ~ treatment * (slope_15_z + cos_aspect_15_z + solar_15_z) + (1 | latrine_trt_month) + (1 | latrine),
-       data = metadata_RGMD_topo_18s)
-
-summary(m_dry_rich_topo_18s)
-Anova(m_dry_rich_topo_18s)
 
 
 # evaluate correlation ----------------------------------------------------
@@ -1288,4 +1239,41 @@ ggplot(metadata_RGMD_topo_16s, aes(x=flow_con, y=Observed, color=treatment))+
   theme(legend.position = c(0.98, 0.98),
         legend.justification = c(1, 1),
         legend.background = element_rect(fill = "white", colour = "black"))
+
+
+
+# wet season presentation plots -------------------------------------------
+
+### 16s
+# 500 x 500
+
+ggplot(metadata_wet_topo_16s, aes(x=sn_aspect, y=Observed, color=treatment))+
+  geom_point()+
+  geom_smooth(method='lm')+
+  labs(x = "West                                                   East", y = NULL)+
+  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+                     labels = c(control = "Reference", latrine = "Latrine")) +
+  theme_bw() + 
+  theme(strip.text = element_text(face = "bold", size = 16), 
+        legend.title = element_text(size = 14, face = "bold"), 
+        legend.text = element_text(size = 12, face = "bold"), 
+        plot.title = element_text(size = 16, hjust = 0.5),
+        axis.title.y = element_text(face="bold", size = 18), 
+        axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 16),
+        axis.title.x = element_text(size = 18, face = "bold", color = "black"),
+        plot.margin = unit(c(0.1,0.1,0,0.1),"cm"))+
+  theme(plot.title = element_text(size = 18, hjust = 0.5, face = "bold"), 
+        plot.tag = element_text(face = "bold", size = 18),
+        plot.tag.position = c(0.02, 0.99)) + 
+  theme(legend.position = 'none',
+        legend.background = element_rect(fill = "white", colour = "black"), 
+        legend.text = element_text(face = "bold"))
+
+
+
+
+
+
+
 
