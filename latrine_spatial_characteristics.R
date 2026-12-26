@@ -340,11 +340,22 @@ class(latrine_ppp) #should be planar point pattern (ppp) object
 
 #monte-carlo envelopes w/ 99 simulations
 set.seed(4)
-envelope_latrine <- envelope(latrine_ppp, Kest, nsim = 999)
+envelope_latrine <- envelope(latrine_ppp, Kest, nsim = 9999)
 plot(envelope_latrine)
 #-> simulated K differs sig from observed & is greater, so points are clustered
 #-> because k increases linearly with distance (r) points are clustered at multiple scales
 
+
+# with 95% simulation 
+envelope_latrine_95 <- envelope(
+  latrine_ppp,
+  Kest,
+  nsim = 9999,
+  nrank = 250
+  #global = TRUE
+)
+
+plot(envelope_latrine_95)
 
 
 # coverage map -----------------------------------------------------
