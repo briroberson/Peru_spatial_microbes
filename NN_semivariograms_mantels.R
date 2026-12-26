@@ -595,13 +595,13 @@ vario_plots_fitted <- vario_data_list %>%
         
         plot_title <- paste(
           switch(dataset,
-                 W16s = "Wet 16S",
-                 W18s = "Wet 18S",
-                 D16s = "Dry 16S",
-                 D18s = "Dry 18S"),
+                 W16s = "Wet season prokaryotes",
+                 W18s = "Wet season eukaryotes",
+                 D16s = "Dry season prokaryotes",
+                 D18s = "Dry season eukaryotes"),
           switch(trt,
-                 lats = "Latrines",
-                 cont = "References")
+                 lats = "(latrines)",
+                 cont = "(references)")
         )
         
         plot_spherical(
