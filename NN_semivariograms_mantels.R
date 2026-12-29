@@ -650,6 +650,226 @@ wrap_plots(
 
 
 
+# semivariogram plot variations -------------------------------------------
+
+#move model parameters to upper corner 
+
+plot_spherical <- function(data, fit, dataset, trt, y_limits, plot_title) {
+  
+  nugget <- fit$par["nugget.nugget"]
+  sill <- fit$par["sill.sill"]
+  range <- fit$par["range"]
+  
+  # Set colors based on treatment
+  # Set colors based on treatment
+  colors <- if (trt == "lats") {
+    c(
+      points = "#BBA0FC",  # Purple
+      curve = "#9C6EB0",   # Pink
+      nugget = "#ffa62b",  # Orange
+      sill = "#cfb53b",    # Blue
+      range = "#007783"    # Green
+    )
+  } else {
+    c(
+      points = "#93CAe0",  # Cyan
+      curve = "#4DD7CE",   # Sage teal
+      nugget = "#ffa62b",  # Orange
+      sill = "#cfb53b",    # Blue
+      range = "#007783"    # Green
+    )
+  }
+  
+  # Generate fitted spherical variogram curve
+  curve_data <- data.frame(
+    geographic_distance = seq(
+      min(data$geographic_distance),
+      max(data$geographic_distance),
+      length.out = 200
+    )
+  )
+  
+  curve_data$unifrac <- spherical_model(
+    curve_data$geographic_distance,
+    nugget = nugget,
+    sill = sill,
+    range = range
+  )
+  
+  # Plot
+  ggplot(data, aes(x = geographic_distance, y = unifrac)) +
+    
+    geom_point(
+      alpha = 0.8,
+      size = 2,
+      color = colors["points"]
+    ) +
+    
+    geom_line(
+      data = curve_data,
+      aes(x = geographic_distance, y = unifrac),
+      color = colors["curve"],
+      linewidth = 3
+    ) +
+    
+    # Nugget reference line
+    geom_hline(
+      yintercept = nugget,
+      linetype = "dashed",
+      color = colors["nugget"],
+      linewidth = 1.25
+    ) +
+    
+    # Sill reference line
+    geom_hline(
+      yintercept = nugget + sill,
+      linetype = "dashed",
+      color = colors["sill"],
+      linewidth = 1.25
+    ) +
+    
+    # Range reference line
+    geom_vline(
+      xintercept = range,
+      linetype = "dashed",
+      color = colors["range"],
+      linewidth = 1.25
+    ) +
+    
+    # Nugget annotation
+    annotate(
+      "label",
+      x = Inf, y = Inf,
+      label = paste0("Nugget = ", round(nugget, 3)),
+      hjust = 1.1,
+      vjust = 1.1,
+      size = 5,
+      fontface = "bold",
+      color = colors["nugget"],
+      fill = "white",
+      label.size = 0
+    ) +
+    
+    # Sill annotation
+    annotate(
+      "label",
+      x = Inf, y = Inf,
+      label = paste0("Sill = ", round(nugget + sill, 3)),
+      hjust = 1.1,
+      vjust = 2.5,
+      size = 5,
+      fontface = "bold",
+      color = colors["sill"],
+      fill = "white",
+      label.size = 0
+    ) +
+    
+    # Range annotation
+    annotate(
+      "label",
+      x = Inf, y = Inf,
+      label = paste0("Range = ", round(range, 1), " m"),
+      hjust = 1.1,
+      vjust = 3.9,
+      size = 5,
+      fontface = "bold",
+      color = colors["range"],
+      fill = "white",
+      label.size = 0
+    ) +
+    
+    labs(
+      x = "Distance between samples (m)",
+      y = "Weighted UniFrac dissimilarity",
+      title = plot_title
+    ) +
+    
+    coord_cartesian(ylim = y_limits) +
+    
+    theme_bw() +
+    theme
+}
+
+
+
+# make a map: 
+
+# create df with site locations 
+range_points <- imap_dfr(coords_list, function(by_trt, dataset) {
+  
+  imap_dfr(by_trt, function(coords, trt) {
+    
+    fitted_range <- vario_parameters %>%
+      filter(dataset == !!dataset,
+             treatment == !!trt) %>%
+      pull(range)
+    
+    coords %>%
+      distinct(latrine, X, Y) %>%
+      mutate(
+        dataset = dataset,
+        treatment = trt,
+        range_m = fitted_range[1]
+      )
+  })
+})
+
+# Convert coordinates to sf
+range_points_sf <- st_as_sf(
+  range_points,
+  coords = c("X", "Y"),
+  crs = st_crs(soil_points_utm)
+)
+
+# create buffers with range values 
+range_buffers <- range_points_sf %>%
+  group_by(dataset, treatment, range_m) %>%
+  group_split() %>%
+  map(~ st_buffer(.x, dist = unique(.x$range_m))) %>%
+  bind_rows()
+
+# map 
+treatment_colors <- c(
+  cont = "#4DD7CE",
+  lats = "#9C6EB0"
+)
+
+ggplot() +
+  geom_sf(
+    data = range_buffers,
+    aes(fill = treatment),
+    color = NA,
+    alpha = 0.15
+  ) +
+  geom_sf(
+    data = range_buffers,
+    aes(color = treatment),
+    fill = NA,
+    linewidth = 0.4
+  ) +
+  geom_sf(
+    data = range_points_sf,
+    aes(color = treatment),
+    size = 1.5,
+    alpha = 0.9
+  ) +
+  scale_fill_manual(values = treatment_colors) +
+  scale_color_manual(values = treatment_colors) +
+  facet_grid(dataset ~ treatment) +
+  labs(
+    x = "Easting (m)",
+    y = "Northing (m)",
+    fill = "Treatment",
+    color = "Treatment"
+  ) +
+  coord_sf() +
+  theme_bw() +
+  theme(
+    legend.position = "none",
+    strip.background = element_rect(fill = "grey95"),
+    panel.grid = element_line(color = "grey90")
+  )
+
 
 # Mantel tests ------------------------------------------------------------
 

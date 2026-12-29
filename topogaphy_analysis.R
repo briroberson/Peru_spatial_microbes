@@ -325,7 +325,7 @@ p1 <- ggplot(metadata_wet_topo_16s, aes(x=slope_15, y=Observed, color=treatment)
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Slope", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -350,7 +350,7 @@ p2 <- ggplot(metadata_wet_topo_16s, aes(x=cos_aspect_15, y=Observed, color=treat
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Cosine aspect", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -375,7 +375,7 @@ p3 <- ggplot(metadata_wet_topo_16s, aes(x=sn_aspect, y=Observed, color=treatment
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Sine aspect", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -400,7 +400,7 @@ p4 <- ggplot(metadata_wet_topo_16s, aes(x=solar_15, y=Observed, color=treatment)
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Solar radiation", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -423,7 +423,7 @@ p5 <- ggplot(metadata_wet_topo_16s, aes(x=tpi, y=Observed, color=treatment))+
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "TPI", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -560,7 +560,7 @@ p1 <- ggplot(metadata_wet_topo_18s, aes(x=slope_15, y=Observed, color=treatment)
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Slope", y = "Eukaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -585,7 +585,7 @@ p2 <- ggplot(metadata_wet_topo_18s, aes(x=cos_aspect_15, y=Observed, color=treat
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Cosine aspect", y = "Eukaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -610,7 +610,7 @@ p3 <- ggplot(metadata_wet_topo_18s, aes(x=sn_aspect, y=Observed, color=treatment
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Sine aspect", y = "Eukaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -635,7 +635,7 @@ p4 <- ggplot(metadata_wet_topo_18s, aes(x=solar_15, y=Observed, color=treatment)
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Solar radiation", y = "Eukaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -659,7 +659,7 @@ p5 <- ggplot(metadata_wet_topo_18s, aes(x=tpi, y=Observed, color=treatment))+
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "TPI", y = "Eukaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -789,7 +789,7 @@ p1 <- ggplot(metadata_RGMD_topo_16s, aes(x=slope_15, y=Observed, color=treatment
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Slope", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -814,7 +814,7 @@ p2 <- ggplot(metadata_RGMD_topo_16s, aes(x=cos_aspect_15, y=Observed, color=trea
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Cosine aspect", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -839,7 +839,7 @@ p3 <- ggplot(metadata_RGMD_topo_16s, aes(x=sn_aspect, y=Observed, color=treatmen
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Sine aspect", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -864,7 +864,7 @@ p4 <- ggplot(metadata_RGMD_topo_16s, aes(x=solar_15, y=Observed, color=treatment
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "Solar radiation", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -888,7 +888,7 @@ p5 <- ggplot(metadata_RGMD_topo_16s, aes(x=tpi, y=Observed, color=treatment))+
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "TPI", y = "Prokaryote richness", color = "Substrate type")+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
@@ -1274,7 +1274,7 @@ ggplot(metadata_wet_topo_16s, aes(x=sn_aspect, y=Observed, color=treatment))+
   geom_point()+
   geom_smooth(method='lm')+
   labs(x = "West                                                   East", y = NULL)+
-  scale_color_manual(values = c(control = "cyan3", latrine = "purple3"),
+  scale_color_manual(values = c(control = "#4DD7CE", latrine = "#9C6EB0"),
                      labels = c(control = "Reference", latrine = "Latrine")) +
   theme_bw() + 
   theme(strip.text = element_text(face = "bold", size = 16), 
