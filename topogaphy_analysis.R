@@ -7,6 +7,7 @@
 
 library(AICcmodavg)
 library(patchwork)
+library(emmeans)
 
 # Run diversity_calculations script first to get working microbe diversity objects:
 source("diversity_calculations.R")
@@ -305,6 +306,18 @@ anova(tm16s_1, tm16s_4) # aspect alone improves fit
 summary(tm16s_28)
 Anova(tm16s_28)
 
+# post-hoc emtrends: 
+
+# for elevation
+emtrends(m_wet_rich_RGM, 
+         pairwise ~ treatment, 
+         var = "elevation_sc")
+
+emtrends(tm16s_28, 
+         pairwise ~ treatment, 
+         var = "sin_aspect_15_z")
+
+
 # dataviz: 
 
 # Slope
@@ -534,6 +547,11 @@ anova(tm18s_1, tm18s_4) # aspect alone improves fit
 # best model: 
 summary(tm18s_28)
 Anova(tm18s_28)
+
+# post-hoc: 
+emtrends(tm18s_28, 
+         pairwise ~ treatment, 
+         var = "sin_aspect_15_z")
 
 # dataviz: 
 
@@ -989,6 +1007,11 @@ aictab(cand.set = Dtm_18s_all, sort = TRUE)
 # best model: 
 summary(Dtm18s_30)
 Anova(Dtm18s_30)
+
+# post-hoc: 
+emtrends(Dtm18s_28, 
+         pairwise ~ treatment, 
+         var = "sin_aspect_15_z")
 
 # dataviz: 
 
